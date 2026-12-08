@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * The LTC generators' client (Ward-Beck Audio Tap apps/ltc, /api/ltc): seven rates × UTC / COMPUTER / OFFSET, each a
+ * The LTC generators' client (Ward-Beck Audio Tap LTC.WBSps.ca/rust, /api/ltc): seven rates × UTC / COMPUTER / OFFSET, each a
  * mono 48 kHz flow wbs-ltc-<rate>-<ref> with its own AES67 transmitter (.161 … .181).
  *
  * The TAP is polled ten times a second while the rack shows (TC-R's word) (its references' shifts, NTP, the OFFSET picks); the running
@@ -17,7 +17,7 @@ import { setDotName } from '../../src/views/xtm/lib/dot-name';
 export type Ref = 'utc' | 'computer' | 'offset' | 'tai';
 export interface LtcGen { ref: Ref; flow_id: string; label: string; tc: string; shift_s: number; locked: boolean; active: boolean }
 export interface LtcRate { key: string; model: string; fps: number; name: string; drop: boolean; offset_s: number; gens: LtcGen[] }
-/** TC-R, the reader (the TAP's apps/ltc reader.rs) */
+/** TC-R, the reader (the TAP's LTC.WBSps.ca/rust reader.rs) */
 export interface LtcReader {
   source: string; channel: number; label: string; channels: number; locked: boolean;
   tc: string | null; rate: string | null; drop: boolean | null; colour: boolean | null; user: string | null;

@@ -16,7 +16,7 @@
  *
  *   TC-R           the reader: any flow in, the timecode and the bits of each word out (TCR.ts).
  *
- * The TAP makes the timecode (apps/ltc, wbs_generators::ltc); a running generator's screen counts from this computer's
+ * The TAP makes the timecode (LTC.WBSps.ca/rust, wbs_generators::ltc); a running generator's screen counts from this computer's
  * clock on the TAP's rules. Without the TAP the RUN keys are dim.
  */
 
