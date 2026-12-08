@@ -1,0 +1,56 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/* The LTC rack (LTC.WBSps.ca/web/index.ts): seven TC modules, three generators each, a green timecode screen a
+   generator, the UTC one's NTP lamp beside its legend, the OFFSET pick a red screen under its timecode. */
+.ltc-mod { display: flex; flex-direction: column; }
+.ltc-mod .ltc-gen { position: relative; flex: 1 1 0; max-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 6px 12px; }
+.ltc-mod .ltc-tc { width: 100%; max-width: 100%; }
+.ltc-mod .ltc-gen .dm-select { width: 82%; max-width: 100%; box-sizing: border-box; }
+.ltc-mod .ltc-lock { position: absolute; top: 2px; right: -14px; width: 8px; height: 8px; }
+/* the legend: white silkscreen (the theme's ink), the UTC one's NTP lamp after it */
+.ltc-mod .ltc-legend { position: relative; height: 12px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
+/* TC-R, the reader (TCR.ts): the receiver, the timecode and its lamps, rate and user bits, the 80 bits as dots */
+.tcr-mod .tcr-grp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 8px; }
+.tcr-mod .tcr-grp .dm-select { width: 100%; max-width: 100%; box-sizing: border-box; }
+.tcr-mod .tcr-lamps { display: flex; gap: 6px; justify-content: center; }
+.tcr-mod .tcr-lamp { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tcr-mod .tcr-lamp .ir-led { width: 8px; height: 8px; }
+.tcr-mod .tcr-lamp b { font: 800 0.45rem/1 ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); }
+.tcr-mod .tcr-bits { width: 100%; background: #050605; border-radius: 2px; }
+.tcr-mod .tcr-bits path.off { fill: #0c2a14; }
+.tcr-mod .tcr-bits path.on { fill: #3dff7a; }
+.tcr-mod .tcr-bits path.sync { fill: #2a1d05; }
+.tcr-mod .tcr-bits path.sync.on { fill: #ffb020; }
+.tcr-mod .tcr-pop { width: 70%; height: var(--wbs-key, 17px); font-size: 0.5rem; }
+/* ?tcr: the reader alone (tcr-page.ts), the screen as wide as the window, on black */
+html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.tcr-page { box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 3vw; }
+.tcr-page-tc, .tcr-page-sub { width: 100%; line-height: 0; }
+.tcr-page-tc svg { width: 100%; height: auto; max-height: 80vh; }
+.tcr-page-sub { transition: opacity 3s ease; }
+.tcr-page-sub.faded { opacity: 0; }
+.tcr-page-sub svg { width: 60%; height: auto; display: block; margin: 0 auto; }
+/* RUN: a square lamp key like the M490's CH ON (insert-rack.css .ir-led-sq), RUN in silkscreen beside it */
+.ltc-mod .ltc-run-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.ltc-mod .ltc-start { width: 22px; height: 22px; padding: 0; cursor: pointer; }
+.ltc-mod .ltc-start:disabled { cursor: default; opacity: 0.6; }
+.ltc-mod .ltc-run-row b { font: 800 0.52rem/1 ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); }
+/* TC-R AUDIO: the raw PCM on a scope (green trace on black), the level bar under it on −60 … 0 dBFS */
+.tcr-mod .tcr-scope { width: 100%; height: 44px; background: #050605; border-radius: 2px; }
+.tcr-mod .tcr-scope .axis { stroke: #123018; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tcr-mod .tcr-scope polyline { fill: none; stroke: #3dff7a; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tcr-mod .tcr-level { position: relative; width: 100%; height: 6px; background: #0c120e; border-radius: 1px; overflow: hidden; }
+.tcr-mod .tcr-rms { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #12a84e 0 75%, #d99b00 75% 90%, #d41e08 90%); }
+.tcr-mod .tcr-pk { position: absolute; top: 0; bottom: 0; width: 2px; left: 0; background: #e6eaee; }
+.tcr-mod .tcr-scale { display: flex; justify-content: space-between; width: 100%; font: 700 0.42rem/1 ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); }
+/* the big timecode, HH MM over SS FF (index.ts) */
+.ltc-mod .ltc-big { flex: none; display: grid; grid-template-columns: 1fr; gap: 4px; padding: 8px 8px 4px; }
+.ltc-mod .ltc-big .ltc-div { display: block; width: 100%; max-width: 100%; aspect-ratio: 2 / 1.55; }
+.ltc-mod .ltc-gen { max-height: 120px; }
+/* a timecode split HH:MM:SS: · FF, one line (ltc.ts tcSplitHtml) */
+.ltc-split { display: flex; width: 100%; }
+.ltc-split > .ltc-split-hms { flex: 9 1 0; min-width: 0; }
+.ltc-split > .ltc-split-ff { flex: 2 1 0; min-width: 0; }
+.ltc-split > .ltc-split-hms { padding-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.ltc-split > .ltc-split-ff { padding-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+/* the pre-drawn frames: only the one shown (index.ts showFrame) */
+.ltc-mod .ltc-div.ltc-pre > svg:not(.on) { display: none; }

@@ -1,0 +1,148 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/**
+ * The LTC rack (SCIENCE ▸ LTC; user, 2026-12-06: "LTC generators TC24 TC25 TC29 TC30 TC59 TC60 TC100 … take a 1PPS
+ * from the NTP generator and create new mono transmitters … 3 generators per LTC frequency: UTC, Computer time and
+ * OFFSET for the user to specify from a red list"). Seven modules, one rack (the blanks fill it).
+ *
+ *   TC24 … TC100   one rate each (24, 25, 29.97 DF, 30, 59.94 DF, 60, 100 fps). Three generators, each its own mono
+ *                  transmitter: UTC (the NTP-disciplined clock, frame 00 on the second; its lamp lit while NTP is
+ *                  synchronized), COMPUTER TIME (the computer's local time), OFFSET (UTC plus the zone offset picked
+ *                  on its red screen). Each its running timecode on its own colour of dot matrix (user, 2026-12-06:
+ *                  "three different colours time codes"): UTC green, COMPUTER TIME blue, OFFSET yellow (the user's
+ *                  pick). Legends in white silkscreen. Each generator its RUN key, a square lamp key like the
+ *                  M490's CH ON (user: "each LTC generator should start when active", "more like the WBS CH ON",
+ *                  "call it RUN"): lit while its flow is written and its transmitter sends; only a generator that
+ *                  runs shows its timecode (the others' screens dark).
+ *
+ *   TC-R           the reader: any flow in, the timecode and the bits of each word out (TCR.ts).
+ *
+ * The TAP makes the timecode (apps/ltc, wbs_generators::ltc); a running generator's screen counts from this computer's
+ * clock on the TAP's rules. Without the TAP the RUN keys are dim.
+ */
+
+import { shownFrames } from '../../src/modules/visible-loop';
+import { setDotName, dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
+import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
+import { racks } from '../../src/audio/engine/racks';
+import { tcrHtml, paintTcr, runTcr, toggleTcrDeep } from './TCR';
+import { popOutTcr } from './tcr-page';
+import { mxlHtml, paintMxl } from './MXL';
+
+const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET', tai: 'TAI' };
+const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow', tai: 'green' };
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+/** the OFFSET pick: the TAP's list of zone offsets (before it answers, only the one set) */
+function offsetPick(r: Rate): string {
+  const st = ltc.state, cur = st?.rates.find((x) => x.key === r.key)?.offset_s ?? 0;
+  const list = st?.offsets ?? [{ s: cur, label: offsetText(cur) }];
+  const opts = list.map((o) => `<option value="${o.s}"${o.s === cur ? ' selected' : ''}>UTC${esc(o.label)}</option>`).join('');
+  return `<select class="ltc-offset" data-ltc-offset="${r.key}" data-dm-cols="9" aria-label="${r.model} OFFSET: UTC plus"${ltc.online ? '' : ' disabled'}>${opts}</select>`;
+}
+
+function genHtml(r: Rate, ref: Ref): string {
+  const flow = `wbs-ltc-${r.key}-${ref}`;
+  const lamp = ref === 'utc' ? `<i class="ir-led ir-led-green ltc-lock" data-ltc-lock="${r.key}" title="NTP synchronized: the UTC second is the 1PPS"></i>` : '';
+  return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
+      <div class="ltc-legend">${NAMES[ref]}${lamp}</div>
+      ${ref === 'offset' ? offsetPick(r) : ''}
+      <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) || always(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${r.model} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref) || always(r.key, ref)}"${!ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"' : always(r.key, ref) ? ' disabled title="TC100 UTC always runs: the house timecode, TC-R reads it"' : ' title="RUN: the timecode and its transmitter (lit while they run)"'}></button><b>RUN</b></span>
+    </div>`;
+}
+
+/** TC100 UTC always runs and cannot be stopped (user, 2026-12-06: "TC100UTC must always be on … it cannot be shut off") */
+const always = (key: string, ref: Ref) => key === '100' && (ref === 'utc' || ref === 'tai');
+
+function moduleHtml(r: Rate): string {
+  return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${r.model} LTC Generator ${r.name} fps" title="${r.model}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${r.model}</span></div>
+    <!-- the frames ONLY, big: the last two digits of the running generator's timecode (user, 2026-12-06: "all displays
+         on all tcg at the top shall be the last two digits ONLY"; earlier "just show the trailing number change"):
+         UTC first, then COMPUTER TIME, then OFFSET, in its colour; the three under it RUN keys -->
+    <div class="ltc-big" data-ltc-big="${r.key}"><span class="dm-name ltc-div" data-ltc-div="FF" title="FF"></span></div>
+    ${REFS.map((ref) => genHtml(r, ref)).join('')}
+    <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name}</div>
+  </section>`;
+}
+
+/**
+ * The frame screens drawn once (user, 2026-12-06: "maybe pre render these as it loads"): every label 00 … the rate's
+ * last, plus the dark one, built when the rack is made (and again for a new colour); a frame then only shows another.
+ */
+function showFrame(el: Element, r: Rate, ff: string, ink: DotColour): void {
+  const h = el as HTMLElement;
+  if (h.dataset.pre !== ink) {
+    h.dataset.pre = ink;
+    h.classList.add('dm-name', 'ltc-pre');
+    h.style.setProperty('--dm-cols', '2');
+    const n = Math.ceil(r.num / r.den);
+    h.innerHTML = ['', ...Array.from({ length: n }, (_, i) => String(i).padStart(2, '0'))].map((t) => dotNameSvg(t, 2, ink).replace('<svg', `<svg data-ff="${t}"`)).join('');
+    delete h.dataset.ff;
+  }
+  if (h.dataset.ff === ff) return;
+  h.querySelector(`svg[data-ff="${h.dataset.ff ?? ''}"]`)?.classList.remove('on');
+  h.querySelector(`svg[data-ff="${ff}"]`)?.classList.add('on');
+  h.dataset.ff = ff;
+  h.title = ff;
+}
+
+export class LtcView {
+  constructor(private el: HTMLElement) {}
+
+  build(): this {
+    ltc.onChange(() => this.render());
+    ltc.watch(this.el);
+    racks.onChange(() => this.render()); // the flows TC-R offers
+    racks.watch(this.el);
+    this.render();
+    this.el.addEventListener('change', (e) => {
+      const s = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-offset]');
+      if (s) void ltc.setOffset(s.dataset.ltcOffset!, +s.value);
+      const rx = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-rx]');
+      if (rx) void ltc.setReader(rx.value);
+    });
+    // hold TC-R's model number: the circuit weeds (its raw audio) in, or out again
+    let hold = 0;
+    this.el.addEventListener('pointerdown', (e) => {
+      if (!(e.target as HTMLElement).closest('[data-tcr-hold]')) return;
+      clearTimeout(hold);
+      hold = window.setTimeout(() => { toggleTcrDeep(); this.render(); }, 600);
+    });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) this.el.addEventListener(ev, () => clearTimeout(hold), true);
+    this.el.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button[data-tcr-pop]')) { popOutTcr(); return; }
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-start]');
+      if (!b || b.disabled) return;
+      const [key, ref] = b.dataset.ltcStart!.split(':') as [string, Ref];
+      void ltc.setActive(key, ref, !ltc.active(key, ref));
+    });
+    // lazy: the screens run only while the rack shows; a screen is drawn again only when its label moved
+    shownFrames(this.el, () => this.paint());
+    return this;
+  }
+
+  private render(): void {
+    this.stamp = -1;
+    this.el.innerHTML = `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map(moduleHtml).join('')}${tcrHtml()}</div>`;
+    // every TCG's frames drawn now, dark, so none waits for its first frame
+    for (const r of RATES) this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`).forEach((el) => showFrame(el, r, '', 'green'));
+    this.paint();
+  }
+
+  private stamp = -1;
+  private paint(): void {
+    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintTcr(this.el); }
+    runTcr(this.el);
+    paintMxl(this.el);
+    const now = Date.now() / 1000;
+    const ntp = !!ltc.state?.ntp.synchronized;
+    for (const r of RATES) {
+      // only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count")
+      const ref = REFS.find((x) => ltc.active(r.key, x) || (always(r.key, x) && ltc.online));
+      const divs = this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`);
+      const ff = ref ? label(r, (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400).slice(-2) : '';
+      divs.forEach((el) => showFrame(el, r, ff, ref ? INK[ref] : 'green'));
+      this.el.querySelector(`[data-ltc-lock="${r.key}"]`)?.classList.toggle('lit', ltc.online && ntp);
+    }
+  }
+}
