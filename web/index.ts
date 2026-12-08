@@ -16,6 +16,8 @@
  *
  *   TC-R           the reader: any flow in, the timecode and the bits of each word out (TCR.ts).
  *
+ *   SKOTEL         between TCG60 and TCG100 (user, 2026-12-08), the TCG-80: four banks of red digits, thumbwheels to dial the start, SET TIME, RUN / HOLD (SKOTEL.ts).
+ *
  * The TAP makes the timecode (LTC.WBSps.ca/rust, wbs_generators::ltc); a running generator's screen counts from this computer's
  * clock on the TAP's rules. Without the TAP the RUN keys are dim.
  */
@@ -27,6 +29,7 @@ import { racks } from '../../src/audio/engine/racks';
 import { tcrHtml, paintTcr, runTcr, toggleTcrDeep } from './TCR';
 import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
+import { skotelHtml, paintSkotel, wireSkotel } from './SKOTEL';
 
 const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET', tai: 'TAI' };
 const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow', tai: 'green' };
@@ -101,6 +104,7 @@ export class LtcView {
       const rx = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-rx]');
       if (rx) void ltc.setReader(rx.value);
     });
+    wireSkotel(this.el, () => this.render());
     // hold TC-R's model number: the circuit weeds (its raw audio) in, or out again
     let hold = 0;
     this.el.addEventListener('pointerdown', (e) => {
@@ -123,7 +127,7 @@ export class LtcView {
 
   private render(): void {
     this.stamp = -1;
-    this.el.innerHTML = `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map(moduleHtml).join('')}${tcrHtml()}</div>`;
+    this.el.innerHTML = `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map((r) => (r.key === '100' ? skotelHtml() : '') + moduleHtml(r)).join('')}${tcrHtml()}</div>`;
     // every TCG's frames drawn now, dark, so none waits for its first frame
     for (const r of RATES) this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`).forEach((el) => showFrame(el, r, '', 'green'));
     this.paint();
@@ -134,6 +138,7 @@ export class LtcView {
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintTcr(this.el); }
     runTcr(this.el);
     paintMxl(this.el);
+    paintSkotel(this.el);
     const now = Date.now() / 1000;
     const ntp = !!ltc.state?.ntp.synchronized;
     for (const r of RATES) {
