@@ -29,6 +29,7 @@
 
 mod plugin;
 mod reader;
+mod skotel;
 pub use plugin::plug;
 
 use serde_json::{json, Map, Value};
@@ -267,6 +268,7 @@ pub fn start() {
     let _ = clocks();
     std::thread::Builder::new().name("ltc-clocks".into()).spawn(watch_clocks).ok();
     std::thread::Builder::new().name("ltc".into()).spawn(write_loop).ok();
+    skotel::start();
     reader::start();
 }
 
@@ -346,6 +348,7 @@ pub fn status() -> Value {
         "error": LAST_ERR.lock().unwrap_or_else(|e| e.into_inner()).clone(),
         "rates": rates,
         "reader": reader::status(),
+        "skotel": skotel::status(),
     })
 }
 
@@ -356,6 +359,12 @@ pub const ALWAYS: usize = 6 * 3;
 pub const ALWAYS_FLOW: &str = "wbs-ltc-100-utc";
 
 pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
+    if let Some(k) = d.get("skotel") {
+        skotel::post(k.as_object().ok_or("skotel: {power, run, mode, from_s}")?)?;
+        if !d.contains_key("key") && !d.contains_key("reader") {
+            return Ok(status());
+        }
+    }
     if let Some(r) = d.get("reader") {
         reader::post(r.as_object().ok_or("reader: {source, channel}")?)?;
         if !d.contains_key("key") {
