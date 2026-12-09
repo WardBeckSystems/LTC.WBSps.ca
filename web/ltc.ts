@@ -33,6 +33,8 @@ export interface LtcState {
   offsets: { s: number; label: string }[];
   error: string;
   rates: LtcRate[];
+  /** the SKOTEL TCG-80's generator (rust/src/skotel.rs) */
+  skotel?: { flow_id: string; label: string; active: boolean; run: boolean; mode: string; tc: string };
 }
 
 /** The seven rates as the TAP has them (shown before it answers): key, model, frames a second as a ratio, drop frame. */

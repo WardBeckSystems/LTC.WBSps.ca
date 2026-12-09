@@ -99,3 +99,10 @@
 .sk-mod .sk-power.on { box-shadow: inset 0 2px 0 #4a4a4a; }
 .sk-mod .sk-power-legend { text-align: left; }
 .sk-mod.sk-off .sk-seg polygon.on { fill: var(--sk-led-off); filter: none; }
+
+/* the logo turns the face to the theme's colours and back to Skotel cream (user, 2026-12-09: "the Skotel logo should
+   change the face from white to match the theme then back to white"); the wordmark stays Skotel red */
+.sk-mod .sk-logo { display: block; padding: 0; margin: 0; background: none; border: 0; cursor: pointer; line-height: 0; }
+.sk-mod.sk-themed { --wbs-plate: inherit; --wbs-ink: inherit; --sk-ink: var(--wbs-ink, #e6eaee); --sk-title: var(--wbs-ink, #e6eaee);
+  --wbs-trim: var(--wbs-ext-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)); color: var(--sk-ink); }
+.sk-mod.sk-themed :is(.sk-legend, .sk-ctl b, .sk-modes b) { color: var(--sk-ink); }

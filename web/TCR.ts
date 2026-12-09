@@ -28,6 +28,7 @@ const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 function pick(): string {
   const r = ltc.state?.reader, cur = r?.source ?? '';
   const started = new Set(ltc.state?.rates.flatMap((x) => x.gens.filter((g) => g.active).map((g) => g.flow_id)) ?? []);
+  if (ltc.state?.skotel?.active) started.add(ltc.state.skotel.flow_id); // the SKOTEL TCG-80, while its POWER is on
   const flows = racks.flows;
   const opt = (id: string, label: string) => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(label)}</option>`;
   const ltcs = flows.filter((f) => started.has(f.id)).map((f) => opt(f.id, f.label)).join('');
