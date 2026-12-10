@@ -72,7 +72,7 @@ let slowAt = 0;
 
 export function tcrHtml(): string {
   return `<section class="wbs-mod ltc-mod tcr-mod" aria-label="TC-R Timecode Reader" title="TC-R: reads SMPTE LTC from any flow and shows the bits of each word">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-tcr-hold title="hold: the circuit weeds (the raw audio)">TC-R</span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-tcr-hold data-hold="600" tabindex="0" role="button" title="HOLD: THE CIRCUIT WEEDS (the raw audio)" aria-label="TC-R circuit weeds">TC-R</span></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RECEIVER</div>${pick()}</div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">TIMECODE</div>${tcSplitHtml('data-tcr="tc"')}
       <div class="tcr-lamps">${lamp('lock', 'LOCK', 'a word read in the last quarter second')}${lamp('drop', 'DF', 'drop frame (bit 10)')}${lamp('colour', 'CF', 'colour frame (bit 11)')}${lamp('parity', 'PAR', 'an even number of zeros: the phase correction bit right')}</div></div>
