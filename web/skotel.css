@@ -19,7 +19,8 @@
                     thumbwheel        28 × 54: dark drum, knurled edge on the right, white digit in the window; in a
                                       recessed housing with light end caps; indices 1–8 below / beside
                     MODE knob         fluted red rotary, white pointer; one detent a mode
-                    toggle            chrome bat lever: up = the upper legend (RUN), down = the lower (HOLD)
+                    toggle            chrome bat lever: up = the upper legend (RUN), down = the lower (HOLD); the
+                                      three-way (TIME / DATE / ST309) up, centre, down, legends beside
                     pushbutton        red cap in a chrome ring (SET TIME), POWER a black collar and cap
                     lamps             small round red jewels (VL, CL): dark red unlit, bright with a highlight lit
    5  VARIANTS      NTSC and PAL share every part; only the model (TCG-80 N / TCG-80 P) and the MODE legends change
@@ -84,6 +85,12 @@
 .sk-mod .sk-toggle i { position: relative; width: 14px; height: 28px; background: radial-gradient(circle, #333 0 3px, transparent 3.5px) center / 100% 100% no-repeat, radial-gradient(circle, #a6abb0 0 6px, #555 6.5px, transparent 7px) center / 100% 100% no-repeat; }
 .sk-mod .sk-toggle i::after { content: ''; position: absolute; left: 4.5px; width: 5px; height: 10px; border-radius: 3px; background: var(--sk-chrome); border: 0.7px solid #444; top: 13px; }
 .sk-mod .sk-toggle.up i::after { top: 3px; }
+/* TIME / DATE / ST309: the three-way bat, its legends beside it (up, centre, down) */
+.sk-mod .sk-three { flex-direction: row; gap: 3px; }
+.sk-mod .sk-three .sk-modes { justify-content: space-between; height: 28px; gap: 0; }
+.sk-mod .sk-three[data-show="time"] i::after { top: 1px; }
+.sk-mod .sk-three[data-show="st309"] i::after { top: 17px; }
+.sk-mod .sk-three[data-show="date"] i::after { top: 9px; }
 .sk-mod .sk-knob { position: relative; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1.2px solid var(--sk-knob-edge); cursor: pointer;
   background: radial-gradient(circle, #b82018 0 15px, transparent 15.5px), repeating-conic-gradient(from 0deg, #0000 0 26deg, #5c0d09a6 26deg 30deg), var(--sk-knob); }
 .sk-mod .sk-knob i { position: absolute; left: 50%; top: 50%; width: 2.5px; height: 12px; margin-left: -1.25px; border-radius: 2px; background: #f5f5f5; transform-origin: 50% 0; transform: rotate(135deg); }

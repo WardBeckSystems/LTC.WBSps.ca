@@ -361,7 +361,7 @@ pub const ALWAYS_FLOW: &str = "wbs-ltc-100-utc";
 
 pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
     if let Some(k) = d.get("skotel") {
-        skotel::post(k.as_object().ok_or("skotel: {power, run, mode, from_s}")?)?;
+        skotel::post(k.as_object().ok_or("skotel: {power, run, mode, from_s, show, zone_min}")?)?;
         if !d.contains_key("key") && !d.contains_key("reader") {
             return Ok(status());
         }
