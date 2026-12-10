@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "ltc", "minModules": 10, "models": ["TCGMXL", "TCG24", "TCG25", "TCG29", "TCG30", "TCG59", "TCG60", "TCG100", "TC-R"]}
+  ],
+  "rust": {"crates": ["wbs-ltc"]},
+  "api": [
+    {"path": "/api/ltc", "keys": ["running", "rates", "reader", "offsets"]}
+  ]
+}
