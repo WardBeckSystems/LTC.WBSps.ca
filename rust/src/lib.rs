@@ -84,7 +84,7 @@ pub fn tx_slot(flow_id: &str) -> Option<usize> {
 /// the MXL clock itself; after the 21 so their transmitters keep their groups (it is .182). Always running, as TC100
 /// UTC (user, 2026-12-06: "the TAI should be RUNNING all the time").
 pub const TAI_GEN: usize = RATES.len() * 3;
-const TAI_RATE: usize = 6;
+pub const TAI_RATE: usize = 6;
 
 /// A generator's rate (index into RATES) and reference.
 pub fn gen_of(k: usize) -> (usize, &'static str) {
