@@ -1,4 +1,4 @@
-// Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
+// Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 //! The SKOTEL TCG-80 as a real generator (user, 2026-12-09: "the SKOTEL TCG80 should be in the LTC list here for the
 //! receiver to test it"): its counter, dialled on the XTM's thumbwheels, written as LTC into a mono 48 kHz MXL flow
 //! `wbs-ltc-skotel` while its POWER is on, so TC-R can read it.
