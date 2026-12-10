@@ -152,6 +152,7 @@ fn local_offset() -> i64 {
         if libc::localtime_r(&t, &mut tm).is_null() {
             return 0;
         }
+        #[allow(clippy::unnecessary_cast)] // c_long is i32 on some targets
         return tm.tm_gmtoff as i64;
     }
     #[cfg(windows)]
@@ -187,7 +188,7 @@ fn watch_clocks() {
     let mut n = 0u64;
     loop {
         c.local.store(local_offset(), Ordering::Relaxed);
-        if n % 10 == 0 {
+        if n.is_multiple_of(10) {
             c.ntp.store(ntp_synchronized(), Ordering::Relaxed);
             c.pps.store(std::path::Path::new("/dev/pps0").exists(), Ordering::Relaxed);
         }
