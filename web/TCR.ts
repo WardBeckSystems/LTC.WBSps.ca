@@ -7,6 +7,9 @@
  *   timecode   what it reads, on green dot matrix; lamps LOCK (a word in the last ¼ s), DF, CF (colour frame),
  *              PAR (an even number of zeros)
  *   RATE       the rate the labels and the drop flag say; USER the eight user-bit groups (hex)
+ *   RECEIVER 2 a second receiver, its timecode and LOCK lamp (user, 2026-12-10: "a second receiver and an offset
+ *              calculated"), and OFFSET: B − A in frames over milliseconds (the TAP's compare: reader.rs)
+ *   TCRC       the compare popped out: both timecodes, the difference between them as a number, their levels (/tcrc)
  *   POP OUT    the reader alone in its own window, one big dot-matrix screen that scales (/tcr, tcr-page.ts)
  *   AUDIO      what it hears (user, 2026-12-06: "an audio vu meter as well displaying the raw audio data pcm"): the
  *              level, RMS bar and peak tick on −60 … 0 dBFS, over a scope of the last 480 samples (10 ms at 48 kHz:
@@ -20,13 +23,13 @@
 
 import { racks } from '../../src/audio/engine/racks';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
-import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecOf, type Rate } from './ltc';
+import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecOf, readerOf, compareText, type Rate } from './ltc';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** the receiver's pick: the started LTC first, then the rest */
-function pick(): string {
-  const r = ltc.state?.reader, cur = r?.source ?? '';
+function pick(i = 0): string {
+  const r = readerOf(ltc.state, i), cur = r?.source ?? '';
   const started = new Set(ltc.state?.rates.flatMap((x) => x.gens.filter((g) => g.active).map((g) => g.flow_id)) ?? []);
   if (ltc.state?.skotel?.active) started.add(ltc.state.skotel.flow_id); // the SKOTEL TCG-80, while its POWER is on
   const flows = racks.flows;
@@ -37,7 +40,7 @@ function pick(): string {
   // a TAP from before TC-R answers /api/ltc without a reader: it cannot receive (install the new one)
   const old = ltc.online && !r;
   const off = !ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it reads the timecode"' : old ? ' disabled title="This Ward-Beck Audio Tap has no TC-R: install the new one (linux/install.sh)"' : '';
-  return `<select class="ltc-rx" data-ltc-rx aria-label="TC-R receives"${off}>
+  return `<select class="ltc-rx" data-ltc-rx="${i}" aria-label="TC-R receiver ${i + 1}"${off}>
     ${!ltc.online || old ? `<option value="">${!ltc.online ? 'no TAP' : 'UPDATE TAP'}</option>` : ''}${lost}${ltcs ? `<optgroup label="LTC (started)">${ltcs}</optgroup>` : ''}${rest ? `<optgroup label="AUDIO">${rest}</optgroup>` : ''}</select>`;
 }
 
@@ -63,7 +66,7 @@ function paintBits(svg: Element | null, bits: string): void {
  * anchors the count, each frame shows the label it predicts; a read more than two frames off the prediction re-anchors.
  * The illustrations (the bits, the scope) change once a second: ten words of the same are fine.
  */
-let anchor: { rate: Rate; sec: number; at: number } | null = null;
+const anchors: ({ rate: Rate; sec: number; at: number } | null)[] = [null, null];
 /** the circuit weeds: the AUDIO scope and level shown (hold the model number) */
 let deep = false;
 export const tcrDeep = () => deep;
@@ -76,6 +79,9 @@ export function tcrHtml(): string {
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RECEIVER</div>${pick()}</div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">TIMECODE</div>${tcSplitHtml('data-tcr="tc"')}
       <div class="tcr-lamps">${lamp('lock', 'LOCK', 'a word read in the last quarter second')}${lamp('drop', 'DF', 'drop frame (bit 10)')}${lamp('colour', 'CF', 'colour frame (bit 11)')}${lamp('parity', 'PAR', 'an even number of zeros: the phase correction bit right')}</div></div>
+    <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RECEIVER 2</div>${pick(1)}${tcSplitHtml('data-tcr="tc2"')}
+      <div class="tcr-lamps">${lamp('lock2', 'LOCK', 'receiver 2: a word read in the last quarter second')}</div>
+      <div class="ltc-legend">OFFSET  2 - 1</div><span class="dm-name" data-tcr="off" style="--dm-cols:8" title="receiver 2 less receiver 1, frames at receiver 1's rate"></span><span class="dm-name" data-tcr="offms" style="--dm-cols:9" title="the same in milliseconds"></span></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RATE</div><span class="dm-name" data-tcr="rate" style="--dm-cols:8"></span>
       <div class="ltc-legend">USER BITS</div><span class="dm-name" data-tcr="user" style="--dm-cols:8"></span></div>
     ${deep ? `<div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">AUDIO</div>
@@ -83,28 +89,39 @@ export function tcrHtml(): string {
       <div class="tcr-level" title="level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcr-rms" data-tcr-rms></i><i class="tcr-pk" data-tcr-pk></i></div>
       <div class="tcr-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></div>` : ''}
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">BITS</div>${bitsSvg()}</div>
-    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button></div>
+    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button>
+      <button type="button" class="wbs-key tcr-pop" data-tcr-pop="tcrc" title="TCRC, the compare, in its own window: both timecodes, the difference between them, their levels (the address /tcrc)">TCRC</button></div>
     <div class="wbs-mod-does">Timecode Reader</div>
   </section>`;
 }
 
 /** Paint what the TAP read (the grid, the screens, the lamps). */
+const TC_KEY = ['tc', 'tc2'];
+function anchorOf(root: Element, i: number): void {
+  const r = readerOf(ltc.state, i), on = !!r?.locked;
+  const rate = RATES.find((x) => x.name === r?.rate);
+  if (on && rate && r?.tc) {
+    const sec = daySecOf(rate, r.tc), now = performance.now(), a = anchors[i];
+    const guess = a && a.rate === rate ? a.sec + (now - a.at) / 1000 : NaN;
+    if (!(Math.abs(guess - sec) < (2 * rate.den) / rate.num)) anchors[i] = { rate, sec, at: now };
+  } else {
+    anchors[i] = null;
+    paintTcSplit(root.querySelector(`[data-tcr="${TC_KEY[i]}"]`), r?.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : '--:--:--:--', 'red');
+  }
+}
+
 export function paintTcr(root: Element): void {
   const r = ltc.state?.reader;
   const on = !!r?.locked;
-  const rate = RATES.find((x) => x.name === r?.rate);
-  if (on && rate && r?.tc) {
-    const sec = daySecOf(rate, r.tc), now = performance.now();
-    const guess = anchor && anchor.rate === rate ? anchor.sec + (now - anchor.at) / 1000 : NaN;
-    if (!(Math.abs(guess - sec) < (2 * rate.den) / rate.num)) anchor = { rate, sec, at: now };
-  } else {
-    anchor = null;
-    paintTcSplit(root.querySelector('[data-tcr="tc"]'), r?.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : '--:--:--:--', 'red');
-  }
+  anchorOf(root, 0);
+  anchorOf(root, 1);
+  const o = compareText(ltc.state?.compare), oink = ltc.state?.compare?.locked ? 'green' : 'red';
+  setDotName(root.querySelector('[data-tcr="off"]'), ltc.online && !ltc.state?.reader2 ? 'OLD TAP' : o.f, 8, ltc.online && !ltc.state?.reader2 ? 'yellow' : oink);
+  setDotName(root.querySelector('[data-tcr="offms"]'), o.ms || '-', 9, oink);
   const old = ltc.online && !r;
   setDotName(root.querySelector('[data-tcr="rate"]'), old ? 'OLD TAP' : r?.rate ?? (r?.source ? 'NO LTC' : '-'), 8, old ? 'yellow' : 'green');
   setDotName(root.querySelector('[data-tcr="user"]'), r?.user ?? '--------', 8, 'green');
-  const lit: Record<string, boolean> = { lock: on, drop: on && !!r?.drop, colour: on && !!r?.colour, parity: on && !!r?.parity_ok };
+  const lit: Record<string, boolean> = { lock: on, lock2: !!ltc.state?.reader2?.locked, drop: on && !!r?.drop, colour: on && !!r?.colour, parity: on && !!r?.parity_ok };
   root.querySelectorAll<HTMLElement>('[data-tcr-lamp]').forEach((l) => l.classList.toggle('lit', lit[l.dataset.tcrLamp!]));
   // the audio: the level on −60 … 0 dBFS, the raw samples as a trace (full scale = the box)
   const pos = (db: number | undefined) => `${Math.max(0, Math.min(100, (((db ?? -120) + 60) / 60) * 100)).toFixed(1)}%`;
@@ -120,7 +137,9 @@ export function paintTcr(root: Element): void {
 
 /** Every frame: the predicted label (only its changed half redrawn) */
 export function runTcr(root: Element): void {
-  if (!anchor) return;
-  const sec = anchor.sec + (performance.now() - anchor.at) / 1000;
-  paintTcSplit(root.querySelector('[data-tcr="tc"]'), label(anchor.rate, ((sec % 86400) + 86400) % 86400), 'green');
+  anchors.forEach((a, i) => {
+    if (!a) return;
+    const sec = a.sec + (performance.now() - a.at) / 1000;
+    paintTcSplit(root.querySelector(`[data-tcr="${TC_KEY[i]}"]`), label(a.rate, ((sec % 86400) + 86400) % 86400), 'green');
+  });
 }

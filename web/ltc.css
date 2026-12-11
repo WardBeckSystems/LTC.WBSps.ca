@@ -54,3 +54,17 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .ltc-split > .ltc-split-ff { padding-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 /* the pre-drawn frames: only the one shown (index.ts showFrame) */
 .ltc-mod .ltc-div.ltc-pre > svg:not(.on) { display: none; }
+/* /tcrc, TCRC the compare (tcr-page.ts): receiver 1 | B − A | receiver 2 on black, each side its timecode, source and
+   LTC level; the screens as wide as their columns */
+.tcrc-page { box-sizing: border-box; height: 100vh; display: grid; grid-template-columns: 1fr 0.62fr 1fr; align-items: center; gap: 2.5vw; padding: 3vw; }
+.tcrc-side, .tcrc-mid { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; min-width: 0; }
+.tcrc-page :is(.tcrc-name, .tcrc-tc, .tcrc-src, .tcrc-f, .tcrc-ms) { width: 100%; line-height: 0; }
+.tcrc-page svg { width: 100%; height: auto; display: block; }
+.tcrc-page .tcrc-name svg { width: 45%; margin: 0 auto; }
+.tcrc-page .tcrc-src svg { width: 80%; margin: 0 auto; }
+.tcrc-page .tcrc-ms svg { width: 80%; margin: 0 auto; }
+.tcrc-page .tcrc-vu { position: relative; width: 100%; height: 1.6vh; min-height: 8px; background: #0c120e; border-radius: 2px; overflow: hidden; }
+.tcrc-page .tcrc-rms { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #12a84e 0 75%, #d99b00 75% 90%, #d41e08 90%); }
+.tcrc-page .tcrc-pk { position: absolute; top: 0; bottom: 0; width: 3px; left: 0; background: #e6eaee; }
+.tcrc-page .tcrc-scale { display: flex; justify-content: space-between; width: 100%; font: 700 1.1vh/1 ui-monospace, monospace; color: #7c8a80; }
+.tcr-mod .tcr-pop + .tcr-pop { margin-top: 4px; }

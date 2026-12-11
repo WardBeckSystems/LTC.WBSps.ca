@@ -7,9 +7,15 @@
 //! flag), colour frame, user bits, the binary group flags, the parity, the 80 bits themselves, and the rate the bit
 //! cells say. Locked while a word came in the last quarter second. The source is kept in ltc-reader.json.
 //!
+//! Two of them (user, 2026-12-10: "i would like a second receiver and an offset calculated"): "reader" and "reader2",
+//! each its own thread and its own file (ltc-reader.json, ltc-reader-2.json), and "compare": the second's timecode
+//! less the first's at the same instant. Each word is placed where it ended in its own samples (the decoder's sample
+//! count, not when the TAP happened to look), so the offset is good to a sample or so, not to a poll.
+//!
 //! GET  /api/ltc → "reader": {source, channel, label, channels, locked, tc, rate, drop, colour, user, flags,
 //!                  parity_ok, bits, fps_heard, peak_dbfs, rms_dbfs, scope: [the last 480 samples], words, error}
-//! POST /api/ltc   {"reader": {"source": "<flow id>" | "", "channel": n}}
+//! POST /api/ltc   {"reader": {"source": "<flow id>" | "", "channel": n}}  ("reader2" the same)
+//!      "compare": {locked, offset_s, offset_frames, fps}: B − A, frames at A's rate (B's while A is not read)
 
 use serde_json::{json, Map, Value};
 use std::sync::{Mutex, OnceLock};
@@ -38,40 +44,52 @@ struct State {
     rms: f32,
     words: u64,
     error: String,
+    /// the last word as time: (when its last sample was written, its label as seconds since midnight, labels a second)
+    at: Option<(std::time::Instant, f64, f64)>,
 }
 
-fn st() -> &'static Mutex<State> {
-    static S: OnceLock<Mutex<State>> = OnceLock::new();
-    S.get_or_init(|| {
-        let (source, channel) = load();
-        Mutex::new(State { source, channel, ..State::default() })
-    })
+/// TC-R's two receivers
+pub const N: usize = 2;
+
+fn st(i: usize) -> &'static Mutex<State> {
+    static S: OnceLock<[Mutex<State>; N]> = OnceLock::new();
+    &S.get_or_init(|| {
+        std::array::from_fn(|i| {
+            let (source, channel) = load(i);
+            Mutex::new(State { source, channel, ..State::default() })
+        })
+    })[i.min(N - 1)]
 }
 
-fn path() -> std::path::PathBuf {
-    wbs_log::log_path().with_file_name("ltc-reader.json")
+fn path(i: usize) -> std::path::PathBuf {
+    wbs_log::log_path().with_file_name(if i == 0 { "ltc-reader.json".to_string() } else { format!("ltc-reader-{}.json", i + 1) })
 }
 
-fn load() -> (String, usize) {
-    let v: Value = std::fs::read_to_string(path()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+fn load(i: usize) -> (String, usize) {
+    let v: Value = std::fs::read_to_string(path(i)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
     (v.get("source").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or(crate::ALWAYS_FLOW).to_string(), v.get("channel").and_then(Value::as_u64).unwrap_or(0) as usize)
 }
 
 pub fn start() {
-    let _ = st();
-    std::thread::Builder::new().name("ltc-reader".into()).spawn(run).ok();
+    for i in 0..N {
+        let _ = st(i);
+        std::thread::Builder::new().name(format!("ltc-reader-{}", i + 1)).spawn(move || run(i)).ok();
+    }
 }
 
-fn run() {
+fn run(i: usize) {
     let mut rev = u64::MAX;
     let mut r: Option<Reader> = None;
     let mut dec = Decoder::new(48_000);
     let mut cursor = 0usize;
     let mut ch = 0usize;
+    // samples fed to the decoder since it began (a word's `at` counts in these)
+    let mut fed = 0u64;
+    let mut sr = 48_000f64;
     loop {
         std::thread::sleep(Duration::from_millis(20));
         {
-            let mut g = lock(st());
+            let mut g = lock(st(i));
             if g.rev != rev || (r.is_none() && !g.source.is_empty()) {
                 rev = g.rev;
                 r = None;
@@ -79,6 +97,8 @@ fn run() {
                 (g.rms, g.scope) = (0.0, Vec::new());
                 g.recent.clear();
                 g.error.clear();
+                g.at = None;
+                fed = 0;
                 if !g.source.is_empty() {
                     match Reader::open(&g.source) {
                         Some(x) => {
@@ -86,6 +106,7 @@ fn run() {
                             g.channels = x.channels();
                             ch = g.channel.min(x.channels().saturating_sub(1));
                             dec = Decoder::new(x.rate());
+                            sr = x.rate() as f64;
                             cursor = x.head().unwrap_or(0);
                             r = Some(x);
                         }
@@ -106,10 +127,11 @@ fn run() {
         cursor = (cursor + n) % len;
         let Some(samples) = block.get(ch) else { continue };
         let words = dec.push(samples);
+        fed += samples.len() as u64;
         let tail = &samples[samples.len().saturating_sub(SCOPE)..];
         let rms = (tail.iter().map(|v| v * v).sum::<f32>() / tail.len().max(1) as f32).sqrt();
         let now = std::time::Instant::now();
-        let mut g = lock(st());
+        let mut g = lock(st(i));
         g.peak = dec.peak();
         g.rms = rms;
         g.scope.extend_from_slice(tail);
@@ -122,15 +144,23 @@ fn run() {
         }
         g.recent.retain(|(t, _)| now.duration_since(*t) < Duration::from_millis(1500));
         if let Some(w) = words.into_iter().last() {
+            // its last sample was written (fed − at) samples before the newest one, read just now
+            let ago = Duration::from_secs_f64(fed.saturating_sub(w.at) as f64 / sr);
+            let max_f = g.recent.iter().map(|(_, f)| *f).max().unwrap_or(0);
+            let nom = f64::from(max_f + 1).max(24.0);
+            let secs = f64::from(w.tc.h * 3600 + w.tc.m * 60 + w.tc.s) + f64::from(w.tc.f) / nom;
+            // the word is read when it ends: its label belongs to its start, a frame earlier
+            g.at = Some((now.checked_sub(ago).unwrap_or(now), secs + 1.0 / nom, nom));
             g.last = Some(w);
         } else if g.recent.is_empty() {
             g.last = None; // nothing for 1.5 s: unlocked
+            g.at = None;
         }
     }
 }
 
-pub fn status() -> Value {
-    let g = lock(st());
+pub fn status(i: usize) -> Value {
+    let g = lock(st(i));
     let fresh = g.recent.last().is_some_and(|(t, _)| t.elapsed() < Duration::from_millis(250));
     let max_f = g.recent.iter().map(|(_, f)| *f).max().unwrap_or(0);
     let w = g.last.as_ref();
@@ -157,8 +187,8 @@ pub fn status() -> Value {
     })
 }
 
-pub fn post(m: &Map<String, Value>) -> Result<(), String> {
-    let mut g = lock(st());
+pub fn post(i: usize, m: &Map<String, Value>) -> Result<(), String> {
+    let mut g = lock(st(i));
     if let Some(s) = m.get("source") {
         let s = s.as_str().ok_or("reader.source: a flow id, or \"\" (TC100 UTC)")?;
         // nothing picked: TC100 UTC (user, 2026-12-06: "it should always be TCR tied to TC100 UTC")
@@ -168,6 +198,34 @@ pub fn post(m: &Map<String, Value>) -> Result<(), String> {
         g.channel = c.as_u64().ok_or("reader.channel: 0 …")? as usize;
     }
     g.rev += 1;
-    let _ = std::fs::write(path(), json!({"source": g.source, "channel": g.channel}).to_string());
+    let _ = std::fs::write(path(i), json!({"source": g.source, "channel": g.channel}).to_string());
     Ok(())
+}
+
+/// B − A at the same instant: each label carried on to now from where its word ended. Seconds, and frames at A's
+/// labels a second (B's while only B is read); the day's wrap folded to ±12 h.
+pub fn compare() -> Value {
+    let now = std::time::Instant::now();
+    let fresh = |i: usize| {
+        let g = lock(st(i));
+        let live = g.recent.last().is_some_and(|(t, _)| t.elapsed() < Duration::from_millis(250));
+        g.at.filter(|_| live).map(|(t, secs, nom)| (secs + now.saturating_duration_since(t).as_secs_f64(), nom))
+    };
+    let (a, b) = (fresh(0), fresh(1));
+    let Some(((sa, na), (sb, nb))) = a.zip(b) else {
+        return json!({"locked": false, "a": a.is_some(), "b": b.is_some()});
+    };
+    let mut d = sb - sa;
+    if d > 43_200.0 {
+        d -= 86_400.0;
+    } else if d < -43_200.0 {
+        d += 86_400.0;
+    }
+    let fps = if na > 0.0 { na } else { nb };
+    json!({
+        "locked": true, "a": true, "b": true,
+        "offset_s": (d * 1e6).round() / 1e6,
+        "offset_frames": (d * fps * 100.0).round() / 100.0,
+        "fps": fps,
+    })
 }

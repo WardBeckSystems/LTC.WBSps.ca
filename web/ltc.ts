@@ -25,9 +25,23 @@ export interface LtcReader {
   /** the RMS of the last 480 samples and the samples themselves (the raw PCM) */
   rms_dbfs?: number; scope?: number[]; words: number; error: string;
 }
+export interface LtcCompare { locked: boolean; a: boolean; b: boolean; offset_s?: number; offset_frames?: number; fps?: number }
+/** reader 0 or 1 */
+export const readerOf = (s: LtcState | null | undefined, i: number): LtcReader | undefined => (i ? s?.reader2 : s?.reader);
+/** an offset as its number: frames to two places, and milliseconds */
+export function compareText(c: LtcCompare | undefined): { f: string; ms: string } {
+  if (!c?.locked || c.offset_s === undefined || c.offset_frames === undefined) return { f: c && (c.a || c.b) ? (c.a ? 'NO B' : 'NO A') : '--', ms: '' };
+  const sign = (v: number) => (v > 0 ? '+' : v < 0 ? '-' : ' ');
+  const f = Math.abs(c.offset_frames);
+  return { f: `${sign(c.offset_frames)}${f >= 100 ? f.toFixed(0) : f.toFixed(2)} F`, ms: `${sign(c.offset_s)}${Math.abs(c.offset_s * 1000).toFixed(1)} MS` };
+}
 export interface LtcState {
   running: boolean;
   reader?: LtcReader;
+  /** TC-R's second receiver (user, 2026-12-10: "a second receiver and an offset calculated") */
+  reader2?: LtcReader;
+  /** reader2 − reader at the same instant, from where each word ended in its own samples (reader.rs compare) */
+  compare?: LtcCompare;
   ntp: { synchronized: boolean; pps: boolean };
   local_offset_s: number;
   offsets: { s: number; label: string }[];
@@ -107,9 +121,9 @@ class Ltc {
     this.busy = true;
     try {
       const d = (await (await fetch(`${DAEMON}/api/ltc`, { cache: 'no-store' })).json()) as LtcState;
-      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), d.ntp, this.online, d.reader?.source, d.reader?.label]);
+      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), d.ntp, this.online, d.reader?.source, d.reader?.label, d.reader2?.source, d.reader2?.label]);
       this.stamp++;
-      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), this.state.ntp, true, this.state.reader?.source, this.state.reader?.label]) : '';
+      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), this.state.ntp, true, this.state.reader?.source, this.state.reader?.label, this.state.reader2?.source, this.state.reader2?.label]) : '';
       this.state = d;
       this.online = true;
       if (shape !== was) this.emit();
@@ -145,10 +159,11 @@ class Ltc {
   }
 
   /** TC-R's receiver: a flow id ('' = nothing) */
-  async setReader(source: string): Promise<void> {
-    if (this.state?.reader) this.state.reader.source = source;
+  async setReader(source: string, i = 0): Promise<void> {
+    const r = readerOf(this.state, i);
+    if (r) r.source = source;
     try {
-      const d = await (await fetch(`${DAEMON}/api/ltc`, { method: 'POST', body: JSON.stringify({ reader: { source, channel: 0 } }) })).json();
+      const d = await (await fetch(`${DAEMON}/api/ltc`, { method: 'POST', body: JSON.stringify({ [i ? 'reader2' : 'reader']: { source, channel: 0 } }) })).json();
       if (d?.rates) this.state = d;
     } catch { /* the next poll says */ }
     this.emit();

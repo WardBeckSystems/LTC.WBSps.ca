@@ -102,7 +102,7 @@ export class LtcView {
       const s = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-offset]');
       if (s) void ltc.setOffset(s.dataset.ltcOffset!, +s.value);
       const rx = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-rx]');
-      if (rx) void ltc.setReader(rx.value);
+      if (rx) void ltc.setReader(rx.value, +(rx.dataset.ltcRx || 0));
     });
     wireSkotel(this.el, () => this.render());
     // hold TC-R's model number: the circuit weeds (its raw audio) in, or out again
@@ -114,7 +114,8 @@ export class LtcView {
     });
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) this.el.addEventListener(ev, () => clearTimeout(hold), true);
     this.el.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('button[data-tcr-pop]')) { popOutTcr(); return; }
+      const pop = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tcr-pop]');
+      if (pop) { popOutTcr(pop.dataset.tcrPop === 'tcrc'); return; }
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-start]');
       if (!b || b.disabled) return;
       const [key, ref] = b.dataset.ltcStart!.split(':') as [string, Ref];

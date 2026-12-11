@@ -10,7 +10,7 @@
  */
 
 import { dotNameSvg } from '../../src/views/xtm/lib/dot-name';
-import { ltc, tcText, label, RATES } from './ltc';
+import { ltc, tcText, label, RATES, readerOf, compareText } from './ltc';
 
 const R100 = RATES.find((x) => x.key === '100')!;
 
@@ -51,9 +51,54 @@ export function mountTcrPage(): void {
   requestAnimationFrame(draw);
 }
 
-/** Open the pop-out in its own window. */
-export function popOutTcr(): void {
-  const url = location.pathname.replace(/[^/]*$/, '') + 'tcr';
-  const w = window.open(url, 'xtm-tcr', `popup,width=${Math.min(screen.availWidth, 1400)},height=420`);
+/** Open the pop-out in its own window: TC-R, or TCRC (the compare). */
+export function popOutTcr(compare = false): void {
+  const url = location.pathname.replace(/[^/]*$/, '') + (compare ? 'tcrc' : 'tcr');
+  const w = window.open(url, compare ? 'xtm-tcrc' : 'xtm-tcr', `popup,width=${Math.min(screen.availWidth, 1600)},height=${compare ? 520 : 420}`);
   w?.focus();
+}
+
+/**
+ * TCRC, the timecode reader compare (user, 2026-12-10: "a separate pop out called TCRC … that takes 2 time codes and
+ * displays them and then displays the difference in the middle as a number"; "and possibly a VU meter"): `/tcrc`,
+ * RECEIVER 1 left, RECEIVER 2 right, each its big dot-matrix timecode, its source and its level (an LTC level bar,
+ * RMS and peak on −60 … 0 dBFS); between them B − A in frames (at A's rate) over milliseconds, worked out in the TAP
+ * from where each word ended in its own samples. Green while both read, red when one is lost.
+ */
+export const TCRC_PAGE = /\/tcrc\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('tcrc');
+
+export function mountTcrcPage(): void {
+  document.title = 'TCRC · XTM';
+  document.documentElement.classList.add('tcr-page-on');
+  const el = document.createElement('main');
+  el.className = 'tcrc-page';
+  const side = (i: number) => `<section class="tcrc-side"><div class="tcrc-name">${face(i ? 'RECEIVER 2' : 'RECEIVER 1', 'green')}</div>
+    <div class="tcrc-tc" data-tcrc-tc="${i}"></div><div class="tcrc-src" data-tcrc-src="${i}"></div>
+    <div class="tcrc-vu" title="LTC level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcrc-rms" data-tcrc-rms="${i}"></i><i class="tcrc-pk" data-tcrc-pk="${i}"></i></div>
+    <div class="tcrc-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></section>`;
+  el.innerHTML = `${side(0)}<section class="tcrc-mid"><div class="tcrc-name">${face('B - A', 'green')}</div><div class="tcrc-f"></div><div class="tcrc-ms"></div></section>${side(1)}`;
+  document.body.replaceChildren(el);
+  ltc.watch(el);
+  const shown = new Map<Element, string>();
+  const put = (e: Element | null, t: string, ink: 'green' | 'red') => {
+    if (!e) return;
+    const k = `${t}|${ink}`;
+    if (shown.get(e) !== k) { shown.set(e, k); e.innerHTML = t ? face(t, ink) : ''; (e as HTMLElement).title = t; }
+  };
+  const pos = (db: number | undefined) => `${Math.max(0, Math.min(100, (((db ?? -120) + 60) / 60) * 100)).toFixed(1)}%`;
+  const draw = () => {
+    for (const i of [0, 1]) {
+      const r = readerOf(ltc.state, i);
+      const tc = !ltc.online ? 'NO TAP' : !r ? 'OLD TAP' : r.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : r.source ? 'NO LTC' : 'NO SOURCE';
+      put(el.querySelector(`[data-tcrc-tc="${i}"]`), tc, r?.locked ? 'green' : 'red');
+      put(el.querySelector(`[data-tcrc-src="${i}"]`), r?.label ? `${r.label}${r.rate ? ` · ${r.rate}` : ''}`.toUpperCase() : '', r?.locked ? 'green' : 'red');
+      el.querySelector<HTMLElement>(`[data-tcrc-rms="${i}"]`)?.style.setProperty('width', pos(r?.rms_dbfs));
+      el.querySelector<HTMLElement>(`[data-tcrc-pk="${i}"]`)?.style.setProperty('left', pos(r?.peak_dbfs));
+    }
+    const c = ltc.state?.compare, o = compareText(c), ink = c?.locked ? 'green' : 'red';
+    put(el.querySelector('.tcrc-f'), ltc.online && ltc.state?.reader2 ? o.f : ltc.online ? 'UPDATE TAP' : 'NO TAP', ink);
+    put(el.querySelector('.tcrc-ms'), o.ms, ink);
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
 }

@@ -348,7 +348,9 @@ pub fn status() -> Value {
         "offsets": OFFSETS_MIN.iter().map(|m| json!({"s": m * 60, "label": offset_text(m * 60)})).collect::<Vec<_>>(),
         "error": LAST_ERR.lock().unwrap_or_else(|e| e.into_inner()).clone(),
         "rates": rates,
-        "reader": reader::status(),
+        "reader": reader::status(0),
+        "reader2": reader::status(1),
+        "compare": reader::compare(),
         "skotel": skotel::status(),
     })
 }
@@ -362,15 +364,17 @@ pub const ALWAYS_FLOW: &str = "wbs-ltc-100-utc";
 pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
     if let Some(k) = d.get("skotel") {
         skotel::post(k.as_object().ok_or("skotel: {power, run, mode, from_s, show, zone_min}")?)?;
-        if !d.contains_key("key") && !d.contains_key("reader") {
+        if !d.contains_key("key") && !d.contains_key("reader") && !d.contains_key("reader2") {
             return Ok(status());
         }
     }
-    if let Some(r) = d.get("reader") {
-        reader::post(r.as_object().ok_or("reader: {source, channel}")?)?;
-        if !d.contains_key("key") {
-            return Ok(status());
+    for (i, k) in ["reader", "reader2"].iter().enumerate() {
+        if let Some(r) = d.get(*k) {
+            reader::post(i, r.as_object().ok_or(format!("{k}: {{source, channel}}"))?)?;
         }
+    }
+    if (d.contains_key("reader") || d.contains_key("reader2")) && !d.contains_key("key") {
+        return Ok(status());
     }
     let key = d.get("key").and_then(Value::as_str).ok_or("key: one of 24, 25, 29df, 30, 59df, 60, 100")?;
     let i = RATES.iter().position(|r| r.key == key).ok_or_else(|| format!("no LTC rate {key}"))?;
