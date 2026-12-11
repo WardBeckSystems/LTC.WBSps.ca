@@ -22,6 +22,7 @@
  * clock on the TAP's rules. Without the TAP the RUN keys are dim.
  */
 
+import { patchRack } from '../../src/modules/rack-patch';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { setDotName, dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
@@ -128,7 +129,8 @@ export class LtcView {
 
   private render(): void {
     this.stamp = -1;
-    this.el.innerHTML = `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map((r) => (r.key === '100' ? skotelHtml() : '') + moduleHtml(r)).join('')}${tcrHtml()}</div>`;
+    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    patchRack(this.el, `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map((r) => (r.key === '100' ? skotelHtml() : '') + moduleHtml(r)).join('')}${tcrHtml()}</div>`);
     // every TCG's frames drawn now, dark, so none waits for its first frame
     for (const r of RATES) this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`).forEach((el) => showFrame(el, r, '', 'green'));
     this.paint();
