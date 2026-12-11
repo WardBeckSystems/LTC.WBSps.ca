@@ -23,7 +23,7 @@
  */
 
 import { patchRack } from '../../src/modules/rack-patch';
-import { shownFrames } from '../../src/modules/visible-loop';
+import { shownFrames, drawWhenShown } from '../../src/modules/visible-loop';
 import { setDotName, dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
 import { racks } from '../../src/audio/engine/racks';
@@ -96,7 +96,7 @@ export class LtcView {
   build(): this {
     ltc.onChange(() => this.render());
     ltc.watch(this.el);
-    racks.onChange(() => this.render()); // the flows TC-R offers
+    racks.onChange(drawWhenShown(this.el, () => this.render())); // the flows TC-R offers
     racks.watch(this.el);
     this.render();
     this.el.addEventListener('change', (e) => {
