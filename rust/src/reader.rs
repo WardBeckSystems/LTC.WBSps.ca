@@ -222,6 +222,16 @@ pub fn compare() -> Value {
         d += 86_400.0;
     }
     let fps = if na > 0.0 { na } else { nb };
+    // the mean of the last second's answers: each thread reads its ring on its own 20 ms beat, a few ms of jitter
+    // each way; a jump of more than a frame starts the mean over
+    static MEAN: OnceLock<Mutex<Vec<(std::time::Instant, f64)>>> = OnceLock::new();
+    let mut m = lock(MEAN.get_or_init(Default::default));
+    m.retain(|(t, _)| now.saturating_duration_since(*t) < Duration::from_secs(1));
+    if m.last().is_some_and(|(_, v)| (v - d).abs() > 1.0 / fps) {
+        m.clear();
+    }
+    m.push((now, d));
+    let d = m.iter().map(|(_, v)| v).sum::<f64>() / m.len() as f64;
     json!({
         "locked": true, "a": true, "b": true,
         "offset_s": (d * 1e6).round() / 1e6,
