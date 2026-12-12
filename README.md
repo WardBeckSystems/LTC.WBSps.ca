@@ -5,6 +5,10 @@ TC60 TC100) × three references (UTC, computer time, a user OFFSET) = 21 mono 48
 `wbs-ltc-<rate>-<utc|computer|offset>`, each with its own AES67 transmitter, and the TC-R reader (TCR) that reads
 any of them back. The house timecode comes off the MXL clock.
 
+**LISTEN** on every generator: its LTC made in the browser itself (`web/ltc-speaker.ts`, an AudioWorklet port of the
+Tap's ST 12-1 encoder; no Tap needed) and played on this computer's speakers at -20 dBFS. LTC is a loud, harsh buzz:
+the first press warns on the generator (yellow, blinking LOUD! / AGAIN), the second within 6 s plays, again stops.
+
 ## Layout
 
 The face and the engine go together, one repo:

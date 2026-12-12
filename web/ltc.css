@@ -68,3 +68,14 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .tcrc-page .tcrc-pk { position: absolute; top: 0; bottom: 0; width: 3px; left: 0; background: #e6eaee; }
 .tcrc-page .tcrc-scale { display: flex; justify-content: space-between; width: 100%; font: 700 1.1vh/1 ui-monospace, monospace; color: #7c8a80; }
 .tcr-mod .tcr-pop + .tcr-pop { margin-top: 4px; }
+
+/* LISTEN (index.ts): the generator in this browser to the speakers, a yellow lamp key; armed it blinks and the
+   warning shows beside it */
+.ltc-mod .ltc-listen { position: relative; width: 22px; height: 22px; padding: 0; cursor: pointer; border: 1px solid #000; border-radius: 3px;
+  background: linear-gradient(180deg, #5b4f17 0%, #2c2608 100%); box-shadow: 0 1.5px 0 #000, inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+.ltc-mod .ltc-listen i { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #6b5a10 0%, #2a2304 80%); }
+.ltc-mod .ltc-listen.lit, .ltc-mod .ltc-listen.armed { background: linear-gradient(180deg, #fff09a 0%, #ffd21f 100%); box-shadow: 0 0 9px rgba(255, 210, 31, 0.85), 0 1.5px 0 #000; }
+.ltc-mod .ltc-listen.lit i, .ltc-mod .ltc-listen.armed i { background: radial-gradient(circle at 40% 35%, #fffbe0 0%, #ffd21f 70%); }
+.ltc-mod .ltc-listen:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.ltc-mod .ltc-warn { display: none; width: 52px; max-width: none; }
+.ltc-mod .ltc-warn.on { display: block; }

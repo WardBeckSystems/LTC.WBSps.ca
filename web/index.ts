@@ -31,6 +31,17 @@ import { tcrHtml, paintTcr, runTcr, toggleTcrDeep } from './TCR';
 import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
 import { skotelHtml, paintSkotel, wireSkotel } from './SKOTEL';
+import { speaker } from './ltc-speaker';
+
+/** LISTEN (user, 2026-12-12: "these need the pre listen and generate locally and the warning on each"): a generator's
+ *  LTC made in this browser (ltc-speaker.ts, no TAP needed) and played on this computer's speakers. The first press
+ *  warns on the generator itself (yellow, blinking: LOUD / AGAIN), the second within 6 s plays; pressed again, it
+ *  stops. One generator at a time (another's LISTEN takes over). */
+let armed = '';
+let armedAt = 0;
+const ARM_MS = 6000;
+/** a generator's number for the speaker (past the M4000's TCG and pulse ids) */
+const spkId = (key: string, ref: Ref) => 200 + RATES.findIndex((r) => r.key === key) * 3 + REFS.indexOf(ref);
 
 const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET', tai: 'TAI' };
 const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow', tai: 'green' };
@@ -50,6 +61,7 @@ function genHtml(r: Rate, ref: Ref): string {
   return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
       <div class="ltc-legend">${NAMES[ref]}${lamp}</div>
       ${ref === 'offset' ? offsetPick(r) : ''}
+      <span class="ltc-run-row ltc-listen-row"><button type="button" class="ltc-listen${speaker.playing === spkId(r.key, ref) ? ' lit' : ''}${armed === `${r.key}:${ref}` ? ' armed' : ''}" data-ltc-listen="${r.key}:${ref}" aria-pressed="${speaker.playing === spkId(r.key, ref)}" aria-label="${r.model} ${NAMES[ref]} LISTEN" title="${esc(speaker.playing === spkId(r.key, ref) ? `LISTEN: ${r.model} ${NAMES[ref]} is playing on this computer's speakers; press to stop` : `LISTEN: ${r.model} ${NAMES[ref]} made in this browser and played on this computer's speakers. LTC is a loud, harsh buzz: turn the speakers down first; press twice`)}"><i></i></button><b>LISTEN</b><span class="dm-name ltc-warn" data-ltc-warn="${r.key}:${ref}" style="--dm-cols:7"></span></span>
       <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) || always(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${r.model} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref) || always(r.key, ref)}"${!ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"' : always(r.key, ref) ? ' disabled title="TC100 UTC always runs: the house timecode, TC-R reads it"' : ' title="RUN: the timecode and its transmitter (lit while they run)"'}></button><b>RUN</b></span>
     </div>`;
 }
@@ -96,6 +108,7 @@ export class LtcView {
   build(): this {
     ltc.onChange(() => this.render());
     ltc.watch(this.el);
+    speaker.onChange(() => this.render());
     racks.onChange(drawWhenShown(this.el, () => this.render())); // the flows TC-R offers
     racks.watch(this.el);
     this.render();
@@ -117,6 +130,8 @@ export class LtcView {
     this.el.addEventListener('click', (e) => {
       const pop = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tcr-pop]');
       if (pop) { popOutTcr(pop.dataset.tcrPop === 'tcrc'); return; }
+      const ls = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-listen]');
+      if (ls) { this.listen(ls.dataset.ltcListen!); return; }
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-start]');
       if (!b || b.disabled) return;
       const [key, ref] = b.dataset.ltcStart!.split(':') as [string, Ref];
@@ -125,6 +140,21 @@ export class LtcView {
     // lazy: the screens run only while the rack shows; a screen is drawn again only when its label moved
     shownFrames(this.el, () => this.paint());
     return this;
+  }
+
+  /** LISTEN: warn, then play; on the one playing, stop */
+  private listen(id: string): void {
+    const [key, ref] = id.split(':') as [string, Ref];
+    const n = spkId(key, ref), r = RATES.find((x) => x.key === key)!;
+    if (speaker.playing === n) { speaker.stop(); armed = ''; return; }
+    if (armed === id && performance.now() - armedAt < ARM_MS) {
+      armed = '';
+      void speaker.play(n, r, ltc.shift(key, ref));
+      return;
+    }
+    armed = id; armedAt = performance.now();
+    this.render();
+    setTimeout(() => { if (armed === id && performance.now() - armedAt >= ARM_MS - 100) { armed = ''; this.render(); } }, ARM_MS);
   }
 
   private render(): void {
@@ -142,6 +172,15 @@ export class LtcView {
     runTcr(this.el);
     paintMxl(this.el);
     paintSkotel(this.el);
+    // the warning on the generator armed: big yellow, blinking (the dot alarm's look), LOUD then AGAIN
+    const blink = Math.floor(performance.now() / 400) % 2 === 0;
+    this.el.querySelectorAll<HTMLElement>('[data-ltc-warn]').forEach((w) => {
+      const t = w.dataset.ltcWarn === armed ? (blink ? 'LOUD!' : 'AGAIN') : '';
+      if (w.dataset.shown === t) return;
+      w.dataset.shown = t;
+      w.classList.toggle('on', !!t);
+      setDotName(w, t, 7, 'yellow');
+    });
     const now = Date.now() / 1000;
     const ntp = !!ltc.state?.ntp.synchronized;
     for (const r of RATES) {
