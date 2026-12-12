@@ -28,7 +28,8 @@ import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecOf, readerO
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** the receiver's pick: the started LTC first, then the rest */
-function pick(i = 0): string {
+/** (exported: the M4000's CPU card picks its two receivers from the same list) */
+export function pick(i = 0): string {
   const r = readerOf(ltc.state, i), cur = r?.source ?? '';
   const started = new Set(ltc.state?.rates.flatMap((x) => x.gens.filter((g) => g.active).map((g) => g.flow_id)) ?? []);
   if (ltc.state?.skotel?.active) started.add(ltc.state.skotel.flow_id); // the SKOTEL TCG-80, while its POWER is on
