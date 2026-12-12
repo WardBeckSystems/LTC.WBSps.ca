@@ -7,8 +7,13 @@ use wbs_plugin::{json_reply, Plugin, RouteResult};
 struct LtcPlugin;
 
 impl Plugin for LtcPlugin {
+    wbs_plugin::endpoints!();
     fn name(&self) -> &'static str {
         "ltc"
+    }
+
+    fn devices(&self) -> Vec<wbs_plugin::Device> {
+        crate::devices()
     }
 
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {

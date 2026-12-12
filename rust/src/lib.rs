@@ -309,6 +309,33 @@ fn write_loop() {
 }
 
 /// GET /api/ltc
+/// The devices the LTC rack made (GET /api/plugins): every generator (seven rates × UTC / COMPUTER / OFFSET, then TC100
+/// TAI), the SKOTEL TCG-80, then the two TC-R readers. Cheap: atomics and the readers' state under their locks.
+pub fn devices() -> Vec<wbs_plugin::Device> {
+    let c = clocks();
+    let running = STARTED.load(Ordering::Acquire);
+    let mut v: Vec<wbs_plugin::Device> = (0..GENS)
+        .map(|k| {
+            let (i, rf) = gen_of(k);
+            let r = &RATES[i];
+            let flow = flow_id(r, rf);
+            wbs_plugin::Device {
+                id: flow.trim_start_matches("wbs-").to_string(),
+                label: label(r, rf),
+                kind: "timecode-generator".into(),
+                on: running && c.active[k].load(Ordering::Relaxed),
+                writes: vec![flow],
+                endpoints: vec!["/api/ltc".into()],
+                extra: json!({"rate": r.key, "ref": rf, "shift_s": if rf == "offset" { c.offset[i].load(Ordering::Relaxed) } else { 0 }}),
+                ..Default::default()
+            }
+        })
+        .collect();
+    v.push(skotel::device());
+    v.extend((0..reader::N).map(reader::device));
+    v
+}
+
 pub fn status() -> Value {
     let c = clocks();
     let now = now_sample();
@@ -419,6 +446,24 @@ mod tests {
         assert_eq!(tx_slot("wbs-ltc-100-offset"), Some(20));
         assert_eq!(offset_text(-12_600), "-03:30");
         assert_eq!(offset_text(20_700), "+05:45");
+    }
+}
+
+#[cfg(test)]
+mod devices {
+    #[test]
+    fn every_generator_the_skotel_and_two_readers() {
+        let d = super::devices();
+        let mut want: Vec<String> = Vec::new();
+        for r in super::RATES.iter() {
+            want.extend(super::REFS.iter().map(|rf| format!("ltc-{}-{rf}", r.key)));
+        }
+        want.push(format!("ltc-{}-tai", super::RATES[super::TAI_RATE].key));
+        want.extend(["ltc-skotel".to_string(), "tc-r1".into(), "tc-r2".into()]);
+        assert_eq!(d.iter().map(|x| x.id.clone()).collect::<Vec<_>>(), want);
+        assert_eq!(d[0].kind, "timecode-generator");
+        assert_eq!(d.last().unwrap().kind, "timecode-reader");
+        assert_eq!(d[super::ALWAYS].writes, [super::ALWAYS_FLOW]);
     }
 }
 

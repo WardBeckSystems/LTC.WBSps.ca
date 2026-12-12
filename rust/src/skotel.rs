@@ -101,6 +101,21 @@ pub fn status() -> Value {
     json!({"flow_id": FLOW, "label": LABEL, "active": s.power, "run": s.run, "mode": s.mode, "show": s.show, "user": user_bits(&s).hex(), "tc": tc})
 }
 
+/// The TCG-80 as a device (GET /api/plugins).
+pub fn device() -> wbs_plugin::Device {
+    let s = st().lock().unwrap_or_else(|e| e.into_inner()).clone();
+    wbs_plugin::Device {
+        id: "ltc-skotel".into(),
+        label: LABEL.into(),
+        kind: "timecode-generator".into(),
+        on: s.power,
+        writes: vec![FLOW.into()],
+        endpoints: vec!["/api/ltc#skotel".into()],
+        extra: json!({"run": s.run, "mode": s.mode, "show": s.show}),
+        ..Default::default()
+    }
+}
+
 pub fn start() {
     std::thread::Builder::new().name("ltc-skotel".into()).spawn(run).ok();
 }

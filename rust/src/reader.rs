@@ -187,6 +187,22 @@ pub fn status(i: usize) -> Value {
     })
 }
 
+/// TC-R reader `i` (0-based) as a device (GET /api/plugins): lit while it decodes words.
+pub fn device(i: usize) -> wbs_plugin::Device {
+    let g = lock(st(i));
+    let locked = g.recent.last().is_some_and(|(t, _)| t.elapsed() < Duration::from_millis(250));
+    wbs_plugin::Device {
+        id: format!("tc-r{}", i + 1),
+        label: format!("TC-R {}", i + 1),
+        kind: "timecode-reader".into(),
+        on: locked,
+        reads: (!g.source.is_empty()).then(|| g.source.clone()).into_iter().collect(),
+        endpoints: vec![format!("/api/ltc#{}", if i == 0 { "reader".to_string() } else { format!("reader{}", i + 1) })],
+        extra: json!({"channel": g.channel, "tc": g.last.as_ref().map(|w| w.tc.to_string()), "words": g.words}),
+        ..Default::default()
+    }
+}
+
 pub fn post(i: usize, m: &Map<String, Value>) -> Result<(), String> {
     let mut g = lock(st(i));
     if let Some(s) = m.get("source") {
