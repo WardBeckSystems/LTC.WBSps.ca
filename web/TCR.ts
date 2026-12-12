@@ -33,6 +33,11 @@ function pick(i = 0): string {
   const started = new Set(ltc.state?.rates.flatMap((x) => x.gens.filter((g) => g.active).map((g) => g.flow_id)) ?? []);
   if (ltc.state?.skotel?.active) started.add(ltc.state.skotel.flow_id); // the SKOTEL TCG-80, while its POWER is on
   const flows = racks.flows;
+  // any other module's LTC (wbs-ltc-…, not one of these generators: the UP/DOWN TIMER's UDT-A / UDT-B …) while its flow
+  // is there (user, 2026-12-12: "the UDT should output itself like the other tcg")
+  const mine = new Set(ltc.state?.rates.flatMap((x) => x.gens.map((g) => g.flow_id)) ?? []);
+  if (ltc.state?.skotel) mine.add(ltc.state.skotel.flow_id);
+  for (const f of flows) if (f.id.startsWith('wbs-ltc-') && !mine.has(f.id)) started.add(f.id);
   const opt = (id: string, label: string) => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(label)}</option>`;
   const ltcs = flows.filter((f) => started.has(f.id)).map((f) => opt(f.id, f.label)).join('');
   const rest = flows.filter((f) => !f.id.startsWith('wbs-ltc-')).map((f) => opt(f.id, `${f.label} (${f.channels})`)).join('');
