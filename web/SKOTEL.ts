@@ -26,6 +26,7 @@
  */
 
 import { label, daySecOf, type Rate } from './ltc';
+import { tapBase } from '../../src/core/tap-base';
 
 /** The MODE knob: LINE, DROP FRAME, COLOR TIME. Why: the knob, the rate and the Tap use these names. */
 type Mode = 'line' | 'drop' | 'color';
@@ -70,7 +71,7 @@ const st: State = (() => {
  * Why: the user asked for it (user, 2026-12-09: "the SKOTEL TCG80 should be in the LTC list here for the receiver to
  * test it"). An error is ignored: without the Tap, only the face runs.
  */
-const tell = () => fetch('http://localhost:8467/api/ltc', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+const tell = () => fetch(`${tapBase()}/api/ltc`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ skotel: { power: st.power, run: st.run, mode: st.mode, from_s: now(), show: st.show, zone_min: zoneMin() } }) }).catch(() => {});
 /** Keeps the state and sends it to the Tap. Why: each change of the face calls it. */
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private window */ } tell(); };

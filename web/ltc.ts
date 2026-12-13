@@ -14,12 +14,13 @@
  */
 
 import { ShownTimer } from '../../src/modules/visible-loop';
+import { tapBase } from '../../src/core/tap-base';
 
 export { RATES, sepOf, tcText, label, daySecOf, offsetText, type Rate } from './timecode';
 export { tcSplitHtml, paintTcSplit } from './tc-split';
 
 /** The address of the Tap. Why: the poll and the POSTs go to the same Tap. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** A reference of a generator. 'tai' is TC100 on TAI only (the generator of the MXL module). Why: the API names it so. */
 export type Ref = 'utc' | 'computer' | 'offset' | 'tai';
