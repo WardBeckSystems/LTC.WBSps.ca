@@ -4,13 +4,15 @@
 .ltc-mod { display: flex; flex-direction: column; }
 .ltc-mod .ltc-gen { position: relative; flex: 1 1 0; max-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 6px 12px; }
 .ltc-mod .ltc-tc { width: 100%; max-width: 100%; }
-.ltc-mod .ltc-gen .dm-select { width: 82%; max-width: 100%; box-sizing: border-box; }
+/* the OFFSET screen as wide as the timecode above it (user, 2026-12-13: "always sticky east west"): no width here, the
+   shared rule in css/components/dot-name.css (:where(.wbs-mod) .dm-name) makes it fill the row */
 .ltc-mod .ltc-lock { position: absolute; top: 2px; right: -14px; width: 8px; height: 8px; }
 /* the legend: white silkscreen (the theme's ink), the UTC one's NTP lamp after it */
 .ltc-mod .ltc-legend { position: relative; height: 12px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
 /* TC-R, the reader (TCR.ts): the receiver, the timecode and its lamps, rate and user bits, the 80 bits as dots */
-.tcr-mod .tcr-grp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 8px; }
-.tcr-mod .tcr-grp .dm-select { width: 100%; max-width: 100%; box-sizing: border-box; }
+/* the groups closer (4 px over, 5 px under): the RECEIVER screens reach east west and are taller (user, 2026-12-13: "always
+   sticky east west"), so the POP OUT keys keep above the foot of the module */
+.tcr-mod .tcr-grp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 6px 5px; }
 .tcr-mod .tcr-lamps { display: flex; gap: 6px; justify-content: center; }
 .tcr-mod .tcr-lamp { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tcr-mod .tcr-lamp .ir-led { width: 8px; height: 8px; }
