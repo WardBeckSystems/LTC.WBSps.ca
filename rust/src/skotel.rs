@@ -1,15 +1,19 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The SKOTEL TCG-80 as a real generator (user, 2026-12-09: "the SKOTEL TCG80 should be in the LTC list here for the
-//! receiver to test it"): its counter, dialled on the XTM's thumbwheels, written as LTC into a mono 48 kHz MXL flow
-//! `wbs-ltc-skotel` while its POWER is on, so TC-R can read it.
+//! The SKOTEL TCG-80 as a real generator: its counter, set on the thumbwheels of the XTM, written as LTC into a
+//! mono 48 kHz MXL flow `wbs-ltc-skotel` while its POWER is on. Thus TC-R can read it.
+//!
+//! Why: the user asked for it (user, 2026-12-09: "the SKOTEL TCG80 should be in the LTC list here for the receiver to
+//! test it"). Why a separate file: the TCG-80 is one job, apart from the 22 generators (lib.rs, writer.rs). lib.rs
+//! calls `start`, `status`, `device` and `post`.
 //!
 //!   mode    line (30 fps) | drop (29.97 DF) | color (29.97 DF, colour frame)
-//!   run     counts on from `from_s` (seconds after midnight, as the face showed it when posted); held, the one frame
-//!           repeats
-//!   power   off: no flow
-//!   show    the TIME / DATE / ST309 switch (user, 2026-12-10: "alternate time / date / ST309 instead of time"):
-//!           time: the user bits empty; date or st309: today's date and the time zone in the user bits as
-//!           SMPTE ST 309 (YYMMDD, BGF2 set), the date this computer's own at `zone_min` (minutes east of UTC)
+//!   run     Counts on from `from_s` (seconds after midnight, as the face showed it at the POST). When held, the one
+//!           frame repeats.
+//!   power   Off: no flow.
+//!   show    The TIME / DATE / ST309 switch (user, 2026-12-10: "alternate time / date / ST309 instead of time").
+//!           time: the user bits are empty. date or st309: the date of today and the time zone in the user bits, as
+//!           SMPTE ST 309 (YYMMDD, BGF2 set). The date is the date of this computer at `zone_min` (minutes east of
+//!           UTC).
 //!
 //! POST /api/ltc {"skotel": {"power": true, "run": true, "mode": "line", "from_s": 3600.0, "show": "date", "zone_min": -300}}
 //! GET  /api/ltc → "skotel": {flow_id, label, active, run, mode, show, user, tc}
@@ -22,23 +26,29 @@ use wbs_mxl::{engine, MxlFlow};
 
 use crate::{SAMPLE_RATE, SR};
 
+/// The flow id of the TCG-80. Why: TC-R lists it, and the devices show it.
 pub const FLOW: &str = "wbs-ltc-skotel";
+/// The label of the TCG-80 flow. Why: the router and TC-R show it.
 pub const LABEL: &str = "SKOTEL TCG-80";
 
+/// The state of the TCG-80. Why: the API writes it and the writer thread reads a copy.
 #[derive(Clone)]
-struct St { power: bool, run: bool, mode: String, show: String, zone_min: i32, /** the counter, day samples, at TAI sample `at` */ from: u64, at: u64 }
+struct St { power: bool, run: bool, mode: String, show: String, zone_min: i32, /** The counter, in samples of the day, at TAI sample `at`. */ from: u64, at: u64 }
 
+/// Gives the state of the TCG-80 (off, LINE, TIME at the start). Why: one state for the API and the thread.
 fn st() -> &'static Mutex<St> {
     static S: std::sync::OnceLock<Mutex<St>> = std::sync::OnceLock::new();
     S.get_or_init(|| Mutex::new(St { power: false, run: false, mode: "line".into(), show: "time".into(), zone_min: 0, from: 0, at: 0 }))
 }
 
+/// Gives the index in RATES of a mode: LINE = 30, DROP and COLOR = 29.97 DF. Why: the encoder needs the rate.
 fn rate_i(mode: &str) -> usize {
     let key = if mode == "line" { "30" } else { "29df" };
     RATES.iter().position(|r| r.key == key).unwrap_or(0)
 }
 
-/// the user bits the switch puts in the code: none at TIME, ST 309 date and zone at DATE / ST309
+/// Gives the user bits that the switch puts in the code: none at TIME, the ST 309 date and zone at DATE / ST309.
+/// Why: the user asked for the date in the user bits (2026-12-10).
 fn user_bits(s: &St) -> UserBits {
     if s.show == "time" { return UserBits::NONE; }
     let utc = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
@@ -46,7 +56,8 @@ fn user_bits(s: &St) -> UserBits {
     UserBits::st309(y, m, d, s.zone_min)
 }
 
-/// days since 1970-01-01 → (year, month, day), proleptic Gregorian (H. Hinnant's civil_from_days)
+/// Changes days after 1970-01-01 into (year, month, day), proleptic Gregorian (civil_from_days of H. Hinnant).
+/// Why: the ST 309 user bits need the date, and the crate has no date library.
 fn civil(z: i64) -> (u32, u32, u32) {
     let z = z + 719_468;
     let era = z.div_euclid(146_097);
@@ -59,13 +70,17 @@ fn civil(z: i64) -> (u32, u32, u32) {
     ((yoe + era * 400 + (m <= 2) as i64) as u32, m as u32, d as u32)
 }
 
-/// the counter's day sample at TAI sample `k`: running, from + (k − at); held, the held frame over and over
+/// Gives the sample of the day of the counter at TAI sample `k`. When it runs: from + (k − at). When held: the held
+/// frame again and again. Why: the writer and the status both need it.
 fn day_at(s: &St, k: u64, flen: u64) -> u64 {
     let day = DAY_S * SR;
     let e = k.saturating_sub(s.at);
     if s.run { (s.from + e) % day } else { (s.from - s.from % flen.max(1)) + e % flen.max(1) }
 }
 
+/// Changes POWER, RUN, the mode, the switch, the zone or the start time of the TCG-80.
+///
+/// Why: POST /api/ltc {"skotel": …} comes here (lib.rs `post`).
 pub fn post(d: &Map<String, Value>) -> Result<(), String> {
     let mut s = st().lock().unwrap_or_else(|e| e.into_inner());
     if let Some(v) = d.get("power") { s.power = v.as_bool().ok_or("power: true | false")?; }
@@ -93,6 +108,7 @@ pub fn post(d: &Map<String, Value>) -> Result<(), String> {
     Ok(())
 }
 
+/// Gives the state of the TCG-80 for GET /api/ltc ("skotel"). Why: the TCG-80 face shows it.
 pub fn status() -> Value {
     let s = st().lock().unwrap_or_else(|e| e.into_inner()).clone();
     let r = RATES[rate_i(&s.mode)];
@@ -101,7 +117,7 @@ pub fn status() -> Value {
     json!({"flow_id": FLOW, "label": LABEL, "active": s.power, "run": s.run, "mode": s.mode, "show": s.show, "user": user_bits(&s).hex(), "tc": tc})
 }
 
-/// The TCG-80 as a device (GET /api/plugins).
+/// Gives the TCG-80 as a device (GET /api/plugins). Why: the devices list shows it.
 pub fn device() -> wbs_plugin::Device {
     let s = st().lock().unwrap_or_else(|e| e.into_inner()).clone();
     wbs_plugin::Device {
@@ -116,10 +132,14 @@ pub fn device() -> wbs_plugin::Device {
     }
 }
 
+/// Starts the writer thread of the TCG-80. Why: lib.rs `start` calls it.
 pub fn start() {
     std::thread::Builder::new().name("ltc-skotel".into()).spawn(run).ok();
 }
 
+/// Runs the writer of the TCG-80: while POWER is on, it writes the counter as LTC into the flow.
+///
+/// Why: TC-R must read the TCG-80 as a real generator.
 fn run() {
     let mut flow: Option<Arc<MxlFlow>> = None;
     let mut gens: Vec<Ltc> = RATES.iter().map(|r| Ltc::new(*r, SAMPLE_RATE)).collect();
@@ -154,7 +174,7 @@ fn run() {
         let mut k = cursor;
         while k < now {
             let n = ((now - k).min(SR / 10)) as usize;
-            // held: no more than one frame at a time, so every chunk restarts on the held frame
+            // Held: max. one frame at a time, so that each chunk starts again on the held frame.
             let n = if s.run { n } else { n.min((flen - (k.saturating_sub(s.at)) % flen.max(1)) as usize).max(1) };
             let out = &mut buf[..n];
             gens[i].fill(day_at(&s, k, flen), out);
@@ -165,6 +185,7 @@ fn run() {
     }
 }
 
+/// Tests of the counter and the dates.
 #[cfg(test)]
 mod tests {
     use super::*;

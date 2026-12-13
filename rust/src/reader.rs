@@ -1,21 +1,26 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! TC-R: the LTC reader (user, 2026-12-06: "a time code reader and decoder … an audio receiver that has a list of
-//! started LTC and a few audio inputs … it can listen to LTC and decode and decipher the bits that make it work").
+//! TC-R: the two LTC readers.
 //!
-//! One MXL receiver (any flow, the channel picked), read behind its write head fifty times a second and decoded by
-//! wbs_generators::ltc::Decoder: the last word's label, its rate (the highest frame label heard + the drop-frame
-//! flag), colour frame, user bits, the binary group flags, the parity, the 80 bits themselves, and the rate the bit
-//! cells say. Locked while a word came in the last quarter second. The source is kept in ltc-reader.json.
+//! Why: the user asked for a reader (user, 2026-12-06: "a time code reader and decoder … an audio receiver that has
+//! a list of started LTC and a few audio inputs … it can listen to LTC and decode and decipher the bits that make it
+//! work"), and then for a second one (user, 2026-12-10: "i would like a second receiver and an offset calculated").
+//! Why a separate file: the reader is one job, apart from the generators (lib.rs, writer.rs). lib.rs calls `start`,
+//! `status`, `device`, `post` and `compare`.
 //!
-//! Two of them (user, 2026-12-10: "i would like a second receiver and an offset calculated"): "reader" and "reader2",
-//! each its own thread and its own file (ltc-reader.json, ltc-reader-2.json), and "compare": the second's timecode
-//! less the first's at the same instant. Each word is placed where it ended in its own samples (the decoder's sample
-//! count, not when the TAP happened to look), so the offset is good to a sample or so, not to a poll.
+//! - Each reader is one MXL receiver (any flow, the picked channel). It reads behind the write head 50 times each
+//!   second. wbs_generators::ltc::Decoder decodes it.
+//! - The status gives the label of the last word, its rate (the highest frame label heard + the drop-frame flag),
+//!   the colour frame, the user bits, the binary group flags, the parity, the 80 bits, and the rate of the bit cells.
+//! - A reader is locked while a word came in the last 250 ms.
+//! - "reader" and "reader2" each have their own thread and their own file (ltc-reader.json, ltc-reader-2.json).
+//! - "compare" is the timecode of the second reader minus the first, at the same instant. Each word is placed where
+//!   it ended in its own samples (the sample count of the decoder, not the time of the poll). Thus the offset is
+//!   correct to approx. one sample, not to one poll.
 //!
 //! GET  /api/ltc → "reader": {source, channel, label, channels, locked, tc, rate, drop, colour, user, flags,
 //!                  parity_ok, bits, fps_heard, peak_dbfs, rms_dbfs, scope: [the last 480 samples], words, error}
-//! POST /api/ltc   {"reader": {"source": "<flow id>" | "", "channel": n}}  ("reader2" the same)
-//!      "compare": {locked, offset_s, offset_frames, fps}: B − A, frames at A's rate (B's while A is not read)
+//! POST /api/ltc   {"reader": {"source": "<flow id>" | "", "channel": n}}  ("reader2" is the same)
+//!      "compare": {locked, offset_s, offset_frames, fps}: B − A, frames at the rate of A (of B while A is not read)
 
 use serde_json::{json, Map, Value};
 use std::sync::{Mutex, OnceLock};
@@ -23,34 +28,36 @@ use std::time::Duration;
 use wbs_generators::ltc::{rate_of, Decoder, Word};
 use wbs_rackio::{lock, Reader};
 
-/// Samples of raw PCM the status carries (10 ms at 48 kHz: 20 … 80 bit cells)
+/// The samples of raw PCM in the status: 10 ms at 48 kHz (20 … 80 bit cells). Why: the AUDIO scope of TC-R shows them.
 const SCOPE: usize = 480;
 
+/// The state of one reader. Why: the thread writes it, and the API reads it.
 #[derive(Default)]
 struct State {
     source: String,
     channel: usize,
-    /// bumped on a change of source or channel: the thread opens again
+    /// Increases at each change of source or channel. Then the thread opens the flow again.
     rev: u64,
     label: String,
     channels: usize,
     last: Option<Word>,
-    /// (when, frame label) of the words of the last 1.5 s, for the rate
+    /// (when, frame label) of the words of the last 1.5 s, for the rate.
     recent: Vec<(std::time::Instant, u32)>,
     fps_heard: f64,
     peak: f32,
-    /// the last SCOPE samples of the channel read (the raw PCM), and their RMS
+    /// The last SCOPE samples of the channel (the raw PCM), and their RMS.
     scope: Vec<f32>,
     rms: f32,
     words: u64,
     error: String,
-    /// the last word as time: (when its last sample was written, its label as seconds since midnight, labels a second)
+    /// The last word as a time: (when its last sample was written, its label as seconds after midnight, labels each second).
     at: Option<(std::time::Instant, f64, f64)>,
 }
 
-/// TC-R's two receivers
+/// The number of TC-R receivers. Why: the user asked for a second receiver (2026-12-10).
 pub const N: usize = 2;
 
+/// Gives the state of reader `i`. The first call reads the saved sources. Why: one state for each reader.
 fn st(i: usize) -> &'static Mutex<State> {
     static S: OnceLock<[Mutex<State>; N]> = OnceLock::new();
     &S.get_or_init(|| {
@@ -61,15 +68,19 @@ fn st(i: usize) -> &'static Mutex<State> {
     })[i.min(N - 1)]
 }
 
+/// Gives the settings file of reader `i`: ltc-reader.json, ltc-reader-2.json. Why: each reader keeps its source.
 fn path(i: usize) -> std::path::PathBuf {
     wbs_log::log_path().with_file_name(if i == 0 { "ltc-reader.json".to_string() } else { format!("ltc-reader-{}.json", i + 1) })
 }
 
+/// Reads the source and the channel of reader `i`. The default is TC100 UTC, channel 0. Why: the pick comes back after
+/// a restart.
 fn load(i: usize) -> (String, usize) {
     let v: Value = std::fs::read_to_string(path(i)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
     (v.get("source").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or(crate::ALWAYS_FLOW).to_string(), v.get("channel").and_then(Value::as_u64).unwrap_or(0) as usize)
 }
 
+/// Starts one thread for each reader. Why: lib.rs `start` calls it.
 pub fn start() {
     for i in 0..N {
         let _ = st(i);
@@ -77,13 +88,16 @@ pub fn start() {
     }
 }
 
+/// Runs reader `i`: each 20 ms it reads the new samples of its channel and decodes them.
+///
+/// Why: the reader must follow the flow live. A change of source or channel (`rev`) opens the flow again.
 fn run(i: usize) {
     let mut rev = u64::MAX;
     let mut r: Option<Reader> = None;
     let mut dec = Decoder::new(48_000);
     let mut cursor = 0usize;
     let mut ch = 0usize;
-    // samples fed to the decoder since it began (a word's `at` counts in these)
+    // The samples given to the decoder after its start. The `at` of a word counts in these samples.
     let mut fed = 0u64;
     let mut sr = 48_000f64;
     loop {
@@ -144,21 +158,22 @@ fn run(i: usize) {
         }
         g.recent.retain(|(t, _)| now.duration_since(*t) < Duration::from_millis(1500));
         if let Some(w) = words.into_iter().last() {
-            // its last sample was written (fed − at) samples before the newest one, read just now
+            // The last sample of the word was written (fed − at) samples before the newest sample, which was read now.
             let ago = Duration::from_secs_f64(fed.saturating_sub(w.at) as f64 / sr);
             let max_f = g.recent.iter().map(|(_, f)| *f).max().unwrap_or(0);
             let nom = f64::from(max_f + 1).max(24.0);
             let secs = f64::from(w.tc.h * 3600 + w.tc.m * 60 + w.tc.s) + f64::from(w.tc.f) / nom;
-            // the word is read when it ends: its label belongs to its start, a frame earlier
+            // The reader reads the word at its end. Its label is for its start, one frame earlier.
             g.at = Some((now.checked_sub(ago).unwrap_or(now), secs + 1.0 / nom, nom));
             g.last = Some(w);
         } else if g.recent.is_empty() {
-            g.last = None; // nothing for 1.5 s: unlocked
+            g.last = None; // Nothing for 1.5 s: not locked.
             g.at = None;
         }
     }
 }
 
+/// Gives the state of reader `i` for GET /api/ltc ("reader", "reader2"). Why: the TC-R face shows it.
 pub fn status(i: usize) -> Value {
     let g = lock(st(i));
     let fresh = g.recent.last().is_some_and(|(t, _)| t.elapsed() < Duration::from_millis(250));
@@ -187,7 +202,9 @@ pub fn status(i: usize) -> Value {
     })
 }
 
-/// TC-R reader `i` (0-based) as a device (GET /api/plugins): lit while it decodes words.
+/// Gives TC-R reader `i` (from 0) as a device (GET /api/plugins). It is on while it decodes words.
+///
+/// Why: the devices list shows each reader and its source.
 pub fn device(i: usize) -> wbs_plugin::Device {
     let g = lock(st(i));
     let locked = g.recent.last().is_some_and(|(t, _)| t.elapsed() < Duration::from_millis(250));
@@ -203,11 +220,14 @@ pub fn device(i: usize) -> wbs_plugin::Device {
     }
 }
 
+/// Sets the source and the channel of reader `i`, and keeps them in its file.
+///
+/// Why: POST /api/ltc {"reader": …} comes here (lib.rs `post`).
 pub fn post(i: usize, m: &Map<String, Value>) -> Result<(), String> {
     let mut g = lock(st(i));
     if let Some(s) = m.get("source") {
         let s = s.as_str().ok_or("reader.source: a flow id, or \"\" (TC100 UTC)")?;
-        // nothing picked: TC100 UTC (user, 2026-12-06: "it should always be TCR tied to TC100 UTC")
+        // No pick: TC100 UTC (user, 2026-12-06: "it should always be TCR tied to TC100 UTC").
         g.source = if s.is_empty() { crate::ALWAYS_FLOW } else { s }.to_string();
     }
     if let Some(c) = m.get("channel") {
@@ -218,8 +238,10 @@ pub fn post(i: usize, m: &Map<String, Value>) -> Result<(), String> {
     Ok(())
 }
 
-/// B − A at the same instant: each label carried on to now from where its word ended. Seconds, and frames at A's
-/// labels a second (B's while only B is read); the day's wrap folded to ±12 h.
+/// Gives B − A at the same instant. Each label moves on to now from the end of its word.
+///
+/// Why: the user asked for an offset between the two receivers (2026-12-10). The result is in seconds, and in
+/// frames at the rate of A (of B while only B is read). The wrap of the day folds to ±12 h.
 pub fn compare() -> Value {
     let now = std::time::Instant::now();
     let fresh = |i: usize| {
@@ -238,8 +260,8 @@ pub fn compare() -> Value {
         d += 86_400.0;
     }
     let fps = if na > 0.0 { na } else { nb };
-    // the mean of the last second's answers: each thread reads its ring on its own 20 ms beat, a few ms of jitter
-    // each way; a jump of more than a frame starts the mean over
+    // The mean of the answers of the last 1 s. Each thread reads its ring on its own 20 ms beat, with a jitter of
+    // some ms. A jump of more than one frame starts the mean again.
     static MEAN: OnceLock<Mutex<Vec<(std::time::Instant, f64)>>> = OnceLock::new();
     let mut m = lock(MEAN.get_or_init(Default::default));
     m.retain(|(t, _)| now.saturating_duration_since(*t) < Duration::from_secs(1));

@@ -1,25 +1,32 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The LTC rack (SCIENCE ▸ LTC; user, 2026-12-06: "LTC generators TC24 TC25 TC29 TC30 TC59 TC60 TC100 … take a 1PPS
+ * The LTC rack (SCIENCE ▸ LTC): TCGMXL, seven TCG modules, the TCG-80 and TC-R in one rack (the blanks fill it).
+ *
+ * Why: the user asked for it (user, 2026-12-06: "LTC generators TC24 TC25 TC29 TC30 TC59 TC60 TC100 … take a 1PPS
  * from the NTP generator and create new mono transmitters … 3 generators per LTC frequency: UTC, Computer time and
- * OFFSET for the user to specify from a red list"). Seven modules, one rack (the blanks fill it).
+ * OFFSET for the user to specify from a red list"). This file draws the TCG modules and sends the clicks. ltc.ts holds
+ * the state; MXL.ts, SKOTEL.ts and TCR.ts draw the other modules.
  *
- *   TC24 … TC100   one rate each (24, 25, 29.97 DF, 30, 59.94 DF, 60, 100 fps). Three generators, each its own mono
- *                  transmitter: UTC (the NTP-disciplined clock, frame 00 on the second; its lamp lit while NTP is
- *                  synchronized), COMPUTER TIME (the computer's local time), OFFSET (UTC plus the zone offset picked
- *                  on its red screen). Each its running timecode on its own colour of dot matrix (user, 2026-12-06:
- *                  "three different colours time codes"): UTC green, COMPUTER TIME blue, OFFSET yellow (the user's
- *                  pick). Legends in white silkscreen. Each generator its RUN key, a square lamp key like the
- *                  M490's CH ON (user: "each LTC generator should start when active", "more like the WBS CH ON",
- *                  "call it RUN"): lit while its flow is written and its transmitter sends; only a generator that
- *                  runs shows its timecode (the others' screens dark).
+ *   TC24 … TC100   One rate each (24, 25, 29.97 DF, 30, 59.94 DF, 60, 100 fps). Three generators, each with its own
+ *                  mono transmitter:
+ *                  - UTC: the clock that NTP disciplines, frame 00 on the second. Its lamp is lit while NTP is
+ *                    synchronized.
+ *                  - COMPUTER TIME: the local time of the computer.
+ *                  - OFFSET: UTC plus the zone offset picked on its red screen.
+ *                  Each shows its running timecode in its own colour of dot matrix (user, 2026-12-06: "three different
+ *                  colours time codes"): UTC green, COMPUTER TIME blue, OFFSET yellow (the pick of the user). The
+ *                  legends are white silkscreen. Each generator has a RUN key, a square lamp key as the CH ON of the
+ *                  M490 (user: "each LTC generator should start when active", "more like the WBS CH ON", "call it
+ *                  RUN"). It is lit while its flow is written and its transmitter sends. Only a generator that runs
+ *                  shows its timecode (the screens of the others are dark).
  *
- *   TC-R           the reader: any flow in, the timecode and the bits of each word out (TCR.ts).
+ *   TC-R           The reader: any flow in, the timecode and the bits of each word out (TCR.ts).
  *
- *   SKOTEL         between TCG60 and TCG100 (user, 2026-12-08), the TCG-80: four banks of red digits, thumbwheels to dial the start, SET TIME, RUN / HOLD (SKOTEL.ts).
+ *   SKOTEL         Between TCG60 and TCG100 (user, 2026-12-08), the TCG-80: four banks of red digits, thumbwheels to
+ *                  set the start, SET TIME, RUN / HOLD (SKOTEL.ts).
  *
- * The TAP makes the timecode (LTC.WBSps.ca/rust, wbs_generators::ltc); a running generator's screen counts from this computer's
- * clock on the TAP's rules. Without the TAP the RUN keys are dim.
+ * The Tap makes the timecode (LTC.WBSps.ca/rust, wbs_generators::ltc). The screen of a running generator counts from
+ * the clock of this computer, with the rules of the Tap. Without the Tap, the RUN keys are dim.
  */
 
 import { patchRack } from '../../src/modules/rack-patch';
@@ -33,21 +40,31 @@ import { mxlHtml, paintMxl } from './MXL';
 import { skotelHtml, paintSkotel, wireSkotel } from './SKOTEL';
 import { speaker } from './ltc-speaker';
 
-/** LISTEN (user, 2026-12-12: "these need the pre listen and generate locally and the warning on each"): a generator's
- *  LTC made in this browser (ltc-speaker.ts, no TAP needed) and played on this computer's speakers. The first press
- *  warns on the generator itself (yellow, blinking: LOUD / AGAIN), the second within 6 s plays; pressed again, it
- *  stops. One generator at a time (another's LISTEN takes over). */
+/**
+ * LISTEN: the generator whose warning shows now ('<key>:<ref>', or '').
+ *
+ * Why: the user asked for a local listen with a warning (user, 2026-12-12: "these need the pre listen and generate
+ * locally and the warning on each"). This browser makes the LTC of the generator (ltc-speaker.ts, no Tap necessary)
+ * and plays it on the speakers of this computer. The first push shows the warning on the generator (yellow,
+ * blinking: LOUD / AGAIN). A second push within 6 s plays. A push while it plays stops it. One generator at a time
+ * (the LISTEN of another generator takes over).
+ */
 let armed = '';
+/** The time of the first push. Why: the second push must come within ARM_MS. */
 let armedAt = 0;
+/** The time for the second push of LISTEN, in ms. Why: an old warning must not let a later push play. */
 const ARM_MS = 6000;
-/** a generator's number for the speaker (past the M4000's TCG and pulse ids) */
+/** Gives the number of a generator for the speaker (after the TCG and pulse ids of the M4000). Why: the speaker knows which one plays. */
 const spkId = (key: string, ref: Ref) => 200 + RATES.findIndex((r) => r.key === key) * 3 + REFS.indexOf(ref);
 
+/** The legend of each reference. Why: the legends, tooltips and labels use it. */
 const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET', tai: 'TAI' };
+/** The colour of each reference (user, 2026-12-06: "three different colours time codes"). Why: the frame screen shows it. */
 const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow', tai: 'green' };
+/** Escapes text for HTML. Why: labels and offsets go into innerHTML. */
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** the OFFSET pick: the TAP's list of zone offsets (before it answers, only the one set) */
+/** Gives the OFFSET pick: the list of zone offsets from the Tap (before it answers, only the current one). Why: the OFFSET generator needs it. */
 function offsetPick(r: Rate): string {
   const st = ltc.state, cur = st?.rates.find((x) => x.key === r.key)?.offset_s ?? 0;
   const list = st?.offsets ?? [{ s: cur, label: offsetText(cur) }];
@@ -55,6 +72,7 @@ function offsetPick(r: Rate): string {
   return `<select class="ltc-offset" data-ltc-offset="${r.key}" data-dm-cols="9" aria-label="${r.model} OFFSET: UTC plus"${ltc.online ? '' : ' disabled'}>${opts}</select>`;
 }
 
+/** Gives the HTML of one generator: legend, lamp, OFFSET pick, LISTEN and RUN. Why: each TCG module has three. */
 function genHtml(r: Rate, ref: Ref): string {
   const flow = `wbs-ltc-${r.key}-${ref}`;
   const lamp = ref === 'utc' ? `<i class="ir-led ir-led-green ltc-lock" data-ltc-lock="${r.key}" title="NTP synchronized: the UTC second is the 1PPS"></i>` : '';
@@ -66,9 +84,10 @@ function genHtml(r: Rate, ref: Ref): string {
     </div>`;
 }
 
-/** TC100 UTC always runs and cannot be stopped (user, 2026-12-06: "TC100UTC must always be on … it cannot be shut off") */
+/** Tells if a generator always runs: TC100 UTC and TC100 TAI (user, 2026-12-06: "TC100UTC must always be on … it cannot be shut off"). Why: its RUN key is disabled. */
 const always = (key: string, ref: Ref) => key === '100' && (ref === 'utc' || ref === 'tai');
 
+/** Gives the HTML of one TCG module (one rate). Why: the rack has one module for each rate. */
 function moduleHtml(r: Rate): string {
   return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${r.model} LTC Generator ${r.name} fps" title="${r.model}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${r.model}</span></div>
@@ -82,8 +101,11 @@ function moduleHtml(r: Rate): string {
 }
 
 /**
- * The frame screens drawn once (user, 2026-12-06: "maybe pre render these as it loads"): every label 00 … the rate's
- * last, plus the dark one, built when the rack is made (and again for a new colour); a frame then only shows another.
+ * Shows frame `ff` on a frame screen, in `ink`.
+ *
+ * Why: the screens are drawn one time (user, 2026-12-06: "maybe pre render these as it loads"): each label 00 … the
+ * last of the rate, and the dark one, when the rack is made (and again for a new colour). A new frame then only shows
+ * another label.
  */
 function showFrame(el: Element, r: Rate, ff: string, ink: DotColour): void {
   const h = el as HTMLElement;
@@ -102,14 +124,20 @@ function showFrame(el: Element, r: Rate, ff: string, ink: DotColour): void {
   h.title = ff;
 }
 
+/**
+ * The view of the LTC rack: TCGMXL, the seven TCG modules, the TCG-80 and TC-R.
+ *
+ * Why: the XTM makes one LtcView for the SCIENCE ▸ LTC rack (src/app.ts).
+ */
 export class LtcView {
   constructor(private el: HTMLElement) {}
 
+  /** Starts the poll and the listeners, and draws the rack. Why: the XTM calls it one time after it makes the view. */
   build(): this {
     ltc.onChange(() => this.render());
     ltc.watch(this.el);
     speaker.onChange(() => this.render());
-    racks.onChange(drawWhenShown(this.el, () => this.render())); // the flows TC-R offers
+    racks.onChange(drawWhenShown(this.el, () => this.render())); // The flows that TC-R offers.
     racks.watch(this.el);
     this.render();
     this.el.addEventListener('change', (e) => {
@@ -119,7 +147,7 @@ export class LtcView {
       if (rx) void ltc.setReader(rx.value, +(rx.dataset.ltcRx || 0));
     });
     wireSkotel(this.el, () => this.render());
-    // hold TC-R's model number: the circuit weeds (its raw audio) in, or out again
+    // Hold the model number of TC-R: the circuit weeds (its raw audio) show, or hide again.
     let hold = 0;
     this.el.addEventListener('pointerdown', (e) => {
       if (!(e.target as HTMLElement).closest('[data-tcr-hold]')) return;
@@ -137,12 +165,12 @@ export class LtcView {
       const [key, ref] = b.dataset.ltcStart!.split(':') as [string, Ref];
       void ltc.setActive(key, ref, !ltc.active(key, ref));
     });
-    // lazy: the screens run only while the rack shows; a screen is drawn again only when its label moved
+    // Lazy: the screens run only while the rack shows. A screen is drawn again only when its label changed.
     shownFrames(this.el, () => this.paint());
     return this;
   }
 
-  /** LISTEN: warn, then play; on the one playing, stop */
+  /** LISTEN: the first push shows the warning, the second plays. On the generator that plays, it stops. Why: LTC is loud. */
   private listen(id: string): void {
     const [key, ref] = id.split(':') as [string, Ref];
     const n = spkId(key, ref), r = RATES.find((x) => x.key === key)!;
@@ -157,22 +185,25 @@ export class LtcView {
     setTimeout(() => { if (armed === id && performance.now() - armedAt >= ARM_MS - 100) { armed = ''; this.render(); } }, ARM_MS);
   }
 
+  /** Draws the rack again (only the modules that changed). Why: each change of state calls it. */
   private render(): void {
     this.stamp = -1;
-    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    // Only the modules that changed are drawn again (src/modules/rack-patch.ts).
     patchRack(this.el, `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map((r) => (r.key === '100' ? skotelHtml() : '') + moduleHtml(r)).join('')}${tcrHtml()}</div>`);
-    // every TCG's frames drawn now, dark, so none waits for its first frame
+    // Draw the frames of each TCG now, dark, so that no screen waits for its first frame.
     for (const r of RATES) this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`).forEach((el) => showFrame(el, r, '', 'green'));
     this.paint();
   }
 
+  /** The stamp of the last reply that TC-R drew. Why: TC-R is drawn again only for a new reply. */
   private stamp = -1;
+  /** Draws the screens at each frame while the rack shows. Why: the timecodes run live. */
   private paint(): void {
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintTcr(this.el); }
     runTcr(this.el);
     paintMxl(this.el);
     paintSkotel(this.el);
-    // the warning on the generator armed: big yellow, blinking (the dot alarm's look), LOUD then AGAIN
+    // The warning on the armed generator: big yellow, blinking (as the dot alarm), LOUD then AGAIN.
     const blink = Math.floor(performance.now() / 400) % 2 === 0;
     this.el.querySelectorAll<HTMLElement>('[data-ltc-warn]').forEach((w) => {
       const t = w.dataset.ltcWarn === armed ? (blink ? 'LOUD!' : 'AGAIN') : '';
@@ -184,7 +215,7 @@ export class LtcView {
     const now = Date.now() / 1000;
     const ntp = !!ltc.state?.ntp.synchronized;
     for (const r of RATES) {
-      // only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count")
+      // Only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count").
       const ref = REFS.find((x) => ltc.active(r.key, x) || (always(r.key, x) && ltc.online));
       const divs = this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`);
       const ff = ref ? label(r, (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400).slice(-2) : '';

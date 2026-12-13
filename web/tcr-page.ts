@@ -1,26 +1,33 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * TC-R popped out (user, 2026-12-06: "a pop out for the TCR … so it can be displayed in a url with a large scalable
- * dot matrix"): `/tcr` (or `?tcr`) is the console's address with nothing but what TC-R reads, one dot-matrix screen as wide as the
- * window (an SVG: it scales to any size, a wall display or a corner of a monitor), green while it reads, red when
- * the timecode is lost; the rate and the source small under it, fading after 30 s. Without a TAP: UTC at 100 fps
- * from this computer's clock. The skin from the address or the last one used.
+ * The pop-out pages of TC-R: /tcr (the reader) and /tcrc (the compare of the two receivers).
  *
- * Polled from the TAP (/api/ltc) fifty times a second while the page shows; the TC-R module's POP OUT key opens it.
+ * Why: the user asked for a pop-out (user, 2026-12-06: "a pop out for the TCR … so it can be displayed in a url with a
+ * large scalable dot matrix"). Why a separate file: the pages replace the console, apart from the TC-R module
+ * (TCR.ts). src/app.ts imports `TCR_PAGE`, `mountTcrPage`, `TCRC_PAGE` and `mountTcrcPage`; index.ts imports `popOutTcr`.
+ *
+ * - `/tcr` (or `?tcr`) is the address of the console with only what TC-R reads: one dot-matrix screen as wide as the
+ *   window. It is an SVG, so it scales to any size (a wall display or a corner of a monitor).
+ * - The screen is green while it reads, and red when the timecode is lost. The rate and the source are small below
+ *   it, and fade after 30 s.
+ * - Without a Tap, it shows UTC at 100 fps from the clock of this computer. The skin comes from the address or the
+ *   last one used.
+ * - The page polls the Tap (/api/ltc) while it shows. The POP OUT key of the TC-R module opens it.
  */
 
 import { dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { ltc, tcText, label, RATES, readerOf, compareText } from './ltc';
 
+/** The 100 fps rate. Why: without a Tap, the page shows UTC at 100 fps. */
 const R100 = RATES.find((x) => x.key === '100')!;
 
-/** a screen exactly as wide as its text (so the window's width is all letters) */
+/** Gives a screen as wide as its text. Why: then the full width of the window is letters. */
 const face = (t: string, ink: 'green' | 'red') => dotNameSvg(t, Math.max(1, t.length), ink);
 
-/** the address …/tcr (user, 2026-12-06: "should be https://ward-beck.ca/tcr"); ?tcr still works */
+/** True on the address …/tcr or ?tcr (user, 2026-12-06: "should be https://ward-beck.ca/tcr"). Why: src/app.ts then mounts the page. */
 export const TCR_PAGE = /\/tcr\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('tcr');
 
-/** Take the whole page for the big reader (instead of the console). */
+/** Replaces the console with the big reader. Why: src/app.ts calls it on the /tcr address. */
 export function mountTcrPage(): void {
   document.title = 'TC-R · XTM';
   document.documentElement.classList.add('tcr-page-on');
@@ -35,7 +42,7 @@ export function mountTcrPage(): void {
   const draw = () => {
     const r = ltc.state?.reader;
     const fmt = (t: string) => tcText(t, parseFloat(r?.rate ?? '') || 0, !!r?.drop);
-    // no TAP: UTC from this computer's clock at 100 fps (user, 2026-12-06: "without a tap should display UTC")
+    // No Tap: UTC from the clock of this computer at 100 fps (user, 2026-12-06: "without a tap should display UTC").
     const tc = !ltc.online || !r ? label(R100, ((Date.now() / 1000) % 86400 + 86400) % 86400)
       : r.tc ? fmt(r.tc) : r.source ? 'NO LTC' : 'NO SOURCE';
     const ink = !ltc.online || !r || r.locked ? 'green' : 'red';
@@ -43,30 +50,36 @@ export function mountTcrPage(): void {
     if (key !== shown) { shown = key; tcEl.innerHTML = face(tc, ink); tcEl.title = tc; }
     const s = !ltc.online || !r ? 'UTC · 100 FPS' : r.label ? `${r.label}${r.rate ? ` · ${r.rate} fps` : ''}` : '';
     if (s !== sub) { sub = s; subAt = performance.now(); subEl.innerHTML = s ? face(s.toUpperCase(), ink) : ''; }
-    // the source line fades away after 30 s the same (user, 2026-12-06: "fade the LTC 100 UTC 100 FPS after 30
-    // seconds"); a change brings it back
+    // The source line fades after 30 s with no change (user, 2026-12-06: "fade the LTC 100 UTC 100 FPS after 30
+    // seconds"). A change shows it again.
     subEl.classList.toggle('faded', performance.now() - subAt > 30000);
     requestAnimationFrame(draw);
   };
   requestAnimationFrame(draw);
 }
 
-/** Open the pop-out in its own window: TC-R, or TCRC (the compare). */
+/** Opens the pop-out in its own window: TC-R, or TCRC (the compare). Why: the POP OUT and TCRC keys of TC-R call it. */
 export function popOutTcr(compare = false): void {
   const url = location.pathname.replace(/[^/]*$/, '') + (compare ? 'tcrc' : 'tcr');
   const w = window.open(url, compare ? 'xtm-tcrc' : 'xtm-tcr', `popup,width=${Math.min(screen.availWidth, 1600)},height=${compare ? 520 : 420}`);
   w?.focus();
 }
 
-/**
- * TCRC, the timecode reader compare (user, 2026-12-10: "a separate pop out called TCRC … that takes 2 time codes and
- * displays them and then displays the difference in the middle as a number"; "and possibly a VU meter"): `/tcrc`,
- * RECEIVER 1 left, RECEIVER 2 right, each its big dot-matrix timecode, its source and its level (an LTC level bar,
- * RMS and peak on −60 … 0 dBFS); between them B − A in frames (at A's rate) over milliseconds, worked out in the TAP
- * from where each word ended in its own samples. Green while both read, red when one is lost.
+/*
+ * TCRC, the timecode reader compare: `/tcrc`.
+ *
+ * The user asked for it (user, 2026-12-10: "a separate pop out called TCRC … that takes 2 time codes and displays them
+ * and then displays the difference in the middle as a number"; "and possibly a VU meter").
+ * - RECEIVER 1 is on the left, RECEIVER 2 on the right. Each has its big dot-matrix timecode, its source and its level
+ *   (an LTC level bar: RMS and peak on −60 … 0 dBFS).
+ * - Between them: B − A in frames (at the rate of A) above milliseconds. The Tap calculates it from the end of each
+ *   word in its own samples.
+ * - Green while both read, red when one is lost.
  */
+/** True on the address …/tcrc or ?tcrc. Why: src/app.ts then mounts the TCRC page. */
 export const TCRC_PAGE = /\/tcrc\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('tcrc');
 
+/** Replaces the console with the TCRC page. Why: src/app.ts calls it on the /tcrc address. */
 export function mountTcrcPage(): void {
   document.title = 'TCRC · XTM';
   document.documentElement.classList.add('tcr-page-on');

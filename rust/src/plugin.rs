@@ -1,21 +1,29 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The LTC generators plug in /api/ltc.
+//! The plugin of the LTC generators for the Tap host: the route /api/ltc, the devices, the signal path and the
+//! parameters.
+//!
+//! Why a separate file: the host contract is one job, apart from the generators (lib.rs). lib.rs re-exports `plug`,
+//! and the Tap host calls it when it starts.
 
 use wbs_plugin::reply::loads_obj;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
+/// The LTC plugin. Why: the host calls the `Plugin` trait on one object for each plugin.
 struct LtcPlugin;
 
 impl Plugin for LtcPlugin {
     wbs_plugin::endpoints!();
+    /// Gives the plugin name "ltc". Why: the host logs and lists the plugin by this name.
     fn name(&self) -> &'static str {
         "ltc"
     }
 
+    /// Gives the generators and the readers (lib.rs `devices`). Why: the devices list shows them.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
         crate::devices()
     }
 
+    /// Answers GET /api/ltc. Why: the face polls the state of the rack.
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
         match path {
             "/api/ltc" => Some(Ok(json_reply(&crate::status()))),
@@ -23,6 +31,7 @@ impl Plugin for LtcPlugin {
         }
     }
 
+    /// Answers POST /api/ltc. Why: the face and the parameters send their changes.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
         match path {
             "/api/ltc" => Some(loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v))),
@@ -31,7 +40,10 @@ impl Plugin for LtcPlugin {
     }
 }
 
-/// Plug the LTC generators into the host: they write once the MXL engine is up.
+/// Connects the LTC generators to the host: the plugin, the signal path and the parameters. The generators start 3 s
+/// later.
+///
+/// Why: the Tap host calls this function when it starts. The 3 s wait lets the MXL engine come up first.
 pub fn plug() {
     wbs_plugin::register(&LtcPlugin);
     wbs_plugin::path::provide(hop);
@@ -42,7 +54,10 @@ pub fn plug() {
     });
 }
 
-/// The signal path of an LTC generator's flow (wbs_plugin::path): the clock it reads, the code it writes.
+/// Gives the signal path of the flow of an LTC generator (wbs_plugin::path): the clock that it reads and the code
+/// that it writes.
+///
+/// Why: the signal path view shows where a timecode flow comes from.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     use wbs_plugin::path::Hop;
     if !flow.starts_with("wbs-ltc-") {
@@ -71,9 +86,11 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     None
 }
 
-/// The LTC generators' START keys, for the registry (wbs_plugin::params: IS-07, IS-12, the API card, LOGIC):
-/// ltc/<rate key>/<ref>/active, every rate × reference (and TAI on its rate). The OFFSET takes whole seconds from a
-/// list, so it stays on /api/ltc.
+/// Gives the START keys of the LTC generators as parameters: ltc/<rate key>/<ref>/active, for each rate × reference
+/// (and TAI on its rate).
+///
+/// Why: the registry (wbs_plugin::params) gives the keys to IS-07, IS-12, the API card and LOGIC. The OFFSET takes
+/// whole seconds from a list, so it stays only on /api/ltc.
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
     const M: &str = "ltc";
@@ -90,6 +107,7 @@ pub fn params() -> Vec<wbs_plugin::params::Param> {
     v
 }
 
+/// Tests of the parameters.
 #[cfg(test)]
 mod tests {
     #[test]

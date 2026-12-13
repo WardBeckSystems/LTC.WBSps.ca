@@ -1,26 +1,37 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * LTC out of this browser's speakers (user, 2026-12-12: "a sound out so the user can generate LTC in the browser over
- * their speaker outs ... with a warning to listen to this"). No TAP needed: an AudioWorklet writes SMPTE ST 12-1 LTC
- * itself, the same word as the TAP's generator (Ward-Beck-Audio-Tap Generators/rust/src/ltc.rs, ported here):
+ * LTC out of the speakers of this browser. No Tap is necessary: an AudioWorklet writes SMPTE ST 12-1 LTC, the same word
+ * as the generator of the Tap (Ward-Beck-Audio-Tap Generators/rust/src/ltc.rs, ported here).
  *
- *   the word      frame units 0-3, tens 8-9, drop frame 10, seconds 16-19 / 24-26, minutes 32-35 / 40-42, hours 48-51 /
- *                 56-57, the phase correction (bit 27 at 24 / 30, bit 59 at 25 and the high rates) for an even number of
- *                 ones, the sync word 64-79 (0011 1111 1111 1101)
- *   above 30 fps  frame groups as the TAP has them: 59.94 / 60 the frame pair with bit 27 the pair's second frame, 100 the
- *                 frame quad with the frame in the quad in bits 27 and 43
- *   biphase mark  a transition at every bit cell, a 1 a second one half way; each sample the mean of four sub samples
+ * Why: the user asked for it (user, 2026-12-12: "a sound out so the user can generate LTC in the browser over their
+ * speaker outs ... with a warning to listen to this"). Why a separate file: the speaker is one job, apart from the
+ * drawing (index.ts). index.ts imports `speaker`.
  *
- * Each sample is a function of its time of day (the audio clock lined up with this computer's wall clock once, at the
- * start, through getOutputTimestamp), so it reads the same time the screens show, and the TAP's generator of the
- * same rate and reference. One generator at a time; at -20 dBFS.
+ *   the word      Frame units 0-3, tens 8-9, drop frame 10, seconds 16-19 / 24-26, minutes 32-35 / 40-42, hours
+ *                 48-51 / 56-57. The phase correction (bit 27 at 24 / 30, bit 59 at 25 and the high rates) gives an
+ *                 even number of ones. The sync word is 64-79 (0011 1111 1111 1101).
+ *   above 30 fps  Frame groups as the Tap has them: at 59.94 / 60 the frame pair, with bit 27 the second frame of the
+ *                 pair. At 100 the frame quad, with the frame in the quad in bits 27 and 43.
+ *   biphase mark  A transition at each bit cell, and for a 1 a second one half way. Each sample is the mean of four
+ *                 sub samples.
  *
- * Or pulses (user, 2026-12-12: "1PPS as audio to the speaker... then 10PPS"): the MRI's 1PPS / 10PPS keys, a 2 ms click
- * at -6 dBFS on the leading edge of each pulse, on the UTC second.
+ * Each sample is a function of its time of day. The audio clock is lined up with the wall clock of this computer one
+ * time, at the start, through getOutputTimestamp. Thus it reads the same time as the screens and the generator of
+ * the Tap with the same rate and reference. One generator at a time, at -20 dBFS.
+ *
+ * Or pulses (user, 2026-12-12: "1PPS as audio to the speaker... then 10PPS"): the 1PPS / 10PPS keys of the MRI. A 2 ms
+ * click at -6 dBFS on the leading edge of each pulse, on the UTC second.
  */
 
+/** The rate that the speaker plays: frames each second as a ratio, and drop frame. Why: `play` and `retune` take it. */
 export interface SpeakerRate { num: number; den: number; drop: boolean }
 
+/**
+ * The source of the AudioWorklet: the LTC encoder and the pulse clicks.
+ *
+ * Why: each sample must come on the audio thread from its time of day. A Blob URL loads it, so that the face needs
+ * no extra file.
+ */
 const WORKLET = `
 class WbsLtcOut extends AudioWorkletProcessor {
   constructor() {
@@ -99,16 +110,28 @@ class WbsLtcOut extends AudioWorkletProcessor {
 registerProcessor('wbs-ltc-out', WbsLtcOut);
 `;
 
+/**
+ * The speaker of the page: one AudioContext and one worklet, one generator at a time.
+ *
+ * Why: LISTEN on each generator (index.ts) and the 1PPS / 10PPS keys use the same output.
+ */
 class LtcSpeaker {
   private ctx: AudioContext | null = null;
   private node: AudioWorkletNode | null = null;
-  /** the TCG sounding (1 … 8), 0 = none */
+  /** The number of the generator that plays, 0 = none. */
   playing = 0;
   private listeners = new Set<() => void>();
+  /** Calls `cb` when the speaker starts or stops. Why: the LISTEN keys show which generator plays. */
   onChange(cb: () => void): void { this.listeners.add(cb); }
+  /** Tells each listener of a change. Why: one place for each change of state. */
   private emit(): void { this.listeners.forEach((cb) => cb()); }
 
-  /** the seconds after midnight at the audio clock's 0, for a reference `shift` seconds from UTC */
+  /**
+   * Gives the seconds after midnight at time 0 of the audio clock, for a reference `shift` seconds from UTC.
+   *
+   * Why: the worklet makes each sample from its time of day. getOutputTimestamp lines the audio clock up with the
+   * wall clock.
+   */
   private offset(shift: number): number {
     const ctx = this.ctx!;
     const ts = ctx.getOutputTimestamp?.();
@@ -117,7 +140,12 @@ class LtcSpeaker {
     return (wall + shift) % 86400 - ctxT;
   }
 
-  /** `pps` 1 or 10: pulses (a click each) instead of LTC; `rate` is then unused */
+  /**
+   * Plays generator `n` at `rate` and `shift`. With `pps` 1 or 10, it plays pulses (one click each) and not LTC; then
+   * `rate` is not used.
+   *
+   * Why: LISTEN calls it after the warning. The first call makes the AudioContext, from a click of the user.
+   */
   async play(n: number, rate: SpeakerRate, shift: number, pps = 0): Promise<void> {
     if (!this.ctx) {
       this.ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -133,12 +161,13 @@ class LtcSpeaker {
     this.emit();
   }
 
-  /** the rate or the reference changed under the TCG that sounds */
+  /** Sends a new rate or shift to the worklet while a generator plays. Why: the user can change them during LISTEN. */
   retune(rate: SpeakerRate, shift: number): void {
     if (!this.playing || !this.node) return;
     this.node.port.postMessage({ num: rate.num, den: rate.den, drop: rate.drop, off: this.offset(shift) });
   }
 
+  /** Stops the sound and suspends the context. Why: LISTEN again, or another key, stops it. */
   stop(): void {
     this.node?.port.postMessage({ on: false });
     void this.ctx?.suspend();
@@ -147,4 +176,5 @@ class LtcSpeaker {
   }
 }
 
+/** The one speaker of the page. Why: index.ts and the other faces share it. */
 export const speaker = new LtcSpeaker();
