@@ -1,0 +1,69 @@
+{
+  "view": "ltc",
+  "modules": [
+    {
+      "model": "TCGMXL",
+      "keys": 1,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "TCG24",
+      "keys": 7,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "TCG25",
+      "keys": 7,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "TCG29",
+      "keys": 7,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "TCG30",
+      "keys": 7,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "TCG59",
+      "keys": 7,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "TCG60",
+      "keys": 7,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "TCG-80",
+      "keys": 14,
+      "lit": [
+        13
+      ],
+      "dm": []
+    },
+    {
+      "model": "TCG100",
+      "keys": 7,
+      "lit": [
+        1
+      ],
+      "dm": []
+    },
+    {
+      "model": "TC-R",
+      "keys": 5,
+      "lit": [],
+      "dm": []
+    }
+  ]
+}
