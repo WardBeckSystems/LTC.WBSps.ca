@@ -2,7 +2,7 @@
 
 LTC.WBSps.ca holds the LTC generators and the TC-R timecode reader of the Ward-Beck XTM.
 
-- The XTM shows them as the **LTC** rack, in the **SCIENCE** drop-up of the footer.
+- The XTM shows them as the **LTC** bucket, in the **SCIENCE** drop-up of the footer.
 - The Ward-Beck Audio Tap runs them (`/api/ltc`, crate `wbs-ltc`).
 - The user asked for them (user, 2026-12-06: "LTC generators TC24 TC25 TC29 TC30 TC59 TC60 TC100 … take a 1PPS from
   the NTP generator and create new mono transmitters … 3 generators per LTC frequency: UTC, Computer time and OFFSET
