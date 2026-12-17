@@ -11,7 +11,7 @@
 | **M752G Timecode Generator, 59.94 DF fps** | SMPTE TIMECODE AT 59.94 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752G Timecode Generator, 60 fps** | SMPTE TIMECODE AT 60 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752G Timecode Generator, 100 fps** | SMPTE TIMECODE AT 100 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, Thumbwheel** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, SKOTEL** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752R Timecode Reader** | READS AND COMPARES TWO TIMECODES | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
@@ -39,7 +39,7 @@ Seven rates (TC24 TC25 TC29 TC30 TC59 TC60 TC100) × three references (UTC, comp
 <img src="docs/front-m752g-smpte-ltc-gen-59-94-df.png" alt="The front of the M752G Timecode Generator, 59.94 DF fps" height="420">
 <img src="docs/front-m752g-smpte-ltc-gen-60-fps.png" alt="The front of the M752G Timecode Generator, 60 fps" height="420">
 <img src="docs/front-m752g-smpte-ltc-gen-100-fps.png" alt="The front of the M752G Timecode Generator, 100 fps" height="420">
-<img src="docs/front-m752g-time-code-generator.png" alt="The front of the M752G Timecode Generator, Thumbwheel" height="420">
+<img src="docs/front-m752g-time-code-generator.png" alt="The front of the M752G Timecode Generator, SKOTEL" height="420">
 <img src="docs/front-m752r.png" alt="The front of the M752R Timecode Reader" height="420">
 <!-- /made:front -->
 
@@ -87,7 +87,7 @@ Open the XTM at [#ltc](https://xtm.wbsps.ca/#ltc). The [Ward-Beck Audio Tap](htt
 6. PUSH LISTEN again to hear the code.
 7. WATCH the big frame digits count.
 
-**M752G Timecode Generator, Thumbwheel**
+**M752G Timecode Generator, SKOTEL**
 
 1. PUSH POWER if the digits are dark.
 2. TURN the wheels to the start time.

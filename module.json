@@ -160,7 +160,7 @@
     },
     {
       "model": "M752G",
-      "name": "Timecode Generator, Thumbwheel",
+      "name": "Timecode Generator, SKOTEL",
       "foot": "TIME CODE GENERATOR",
       "does": "TIMECODE FROM A START TIME YOU SET",
       "view": "ltc",
