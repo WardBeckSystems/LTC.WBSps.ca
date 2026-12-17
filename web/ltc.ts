@@ -4,7 +4,7 @@
  * COMPUTER / OFFSET. Each generator is a mono 48 kHz flow wbs-ltc-<rate>-<ref> with its own AES67 transmitter
  * (.161 … .181).
  *
- * Why: the face needs the state of the Tap (the shifts of the references, NTP, the OFFSET picks, the word of TC-R).
+ * Why: the face needs the state of the Tap (the shifts of the references, NTP, the OFFSET picks, the word of M752R).
  * The face polls the Tap ten times each second while the rack shows. The screens calculate the running timecode from
  * the clock of this computer, with the rules of the Tap (timecode.ts). Thus they run at frame rate without a request
  * to the Tap for each frame.
@@ -26,9 +26,9 @@ const DAEMON = tapBase();
 export type Ref = 'utc' | 'computer' | 'offset' | 'tai';
 /** One generator in GET /api/ltc. Why: the face shows its state and its RUN key. */
 export interface LtcGen { ref: Ref; flow_id: string; label: string; tc: string; shift_s: number; locked: boolean; active: boolean }
-/** One rate in GET /api/ltc, with its generators. Why: each TCG module shows one rate. */
+/** One rate in GET /api/ltc, with its generators. Why: each M752G shows one rate. */
 export interface LtcRate { key: string; model: string; fps: number; name: string; drop: boolean; offset_s: number; gens: LtcGen[] }
-/** One TC-R reader in GET /api/ltc (reader.rs in the Tap). Why: TC-R and its pop-out page show it. */
+/** One M752R reader in GET /api/ltc (reader.rs in the Tap). Why: M752R and its pop-out page show it. */
 export interface LtcReader {
   source: string; channel: number; label: string; channels: number; locked: boolean;
   tc: string | null; rate: string | null; drop: boolean | null; colour: boolean | null; user: string | null;
@@ -36,14 +36,14 @@ export interface LtcReader {
   /** The RMS of the last 480 samples, and the samples (the raw PCM). */
   rms_dbfs?: number; scope?: number[]; words: number; error: string;
 }
-/** The comparison of the two readers in GET /api/ltc (reader.rs compare). Why: TC-R shows the OFFSET 2 - 1. */
+/** The comparison of the two readers in GET /api/ltc (reader.rs compare). Why: M752R shows the OFFSET 2 - 1. */
 export interface LtcCompare { locked: boolean; a: boolean; b: boolean; offset_s?: number; offset_frames?: number; fps?: number }
 /** Gives reader 0 or reader 1 of a state. Why: the two readers have different keys in the reply. */
 export const readerOf = (s: LtcState | null | undefined, i: number): LtcReader | undefined => (i ? s?.reader2 : s?.reader);
 /**
  * Gives an offset as text: frames to two places, and milliseconds. Without lock, it tells which reader is missing.
  *
- * Why: TC-R and the TCRC page show the offset in the same way.
+ * Why: M752R and the TCRC page show the offset in the same way.
  */
 export function compareText(c: LtcCompare | undefined): { f: string; ms: string } {
   if (!c?.locked || c.offset_s === undefined || c.offset_frames === undefined) return { f: c && (c.a || c.b) ? (c.a ? 'NO B' : 'NO A') : '--', ms: '' };
@@ -55,7 +55,7 @@ export function compareText(c: LtcCompare | undefined): { f: string; ms: string 
 export interface LtcState {
   running: boolean;
   reader?: LtcReader;
-  /** The second receiver of TC-R (user, 2026-12-10: "a second receiver and an offset calculated"). */
+  /** The second receiver of M752R (user, 2026-12-10: "a second receiver and an offset calculated"). */
   reader2?: LtcReader;
   /** reader2 − reader at the same instant, from the end of each word in its own samples (reader.rs compare). */
   compare?: LtcCompare;
@@ -147,7 +147,7 @@ class Ltc {
     this.emit();
   }
 
-  /** Sets the source of TC-R receiver `i`: a flow id ('' = nothing). Why: the RECEIVER pick calls it. */
+  /** Sets the source of M752R receiver `i`: a flow id ('' = nothing). Why: the RECEIVER pick calls it. */
   async setReader(source: string, i = 0): Promise<void> {
     const r = readerOf(this.state, i);
     if (r) r.source = source;

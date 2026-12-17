@@ -1,18 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The pop-out pages of TC-R: /tcr (the reader) and /tcrc (the compare of the two receivers).
+ * The pop-out pages of M752R: /tcr (the reader) and /tcrc (the compare of the two receivers).
  *
  * Why: the user asked for a pop-out (user, 2026-12-06: "a pop out for the TCR … so it can be displayed in a url with a
- * large scalable dot matrix"). Why a separate file: the pages replace the console, apart from the TC-R module
+ * large scalable dot matrix"). Why a separate file: the pages replace the console, apart from the M752R module
  * (TCR.ts). src/app.ts imports `TCR_PAGE`, `mountTcrPage`, `TCRC_PAGE` and `mountTcrcPage`; index.ts imports `popOutTcr`.
  *
- * - `/tcr` (or `?tcr`) is the address of the console with only what TC-R reads: one dot-matrix screen as wide as the
+ * - `/tcr` (or `?tcr`) is the address of the console with only what M752R reads: one dot-matrix screen as wide as the
  *   window. It is an SVG, so it scales to any size (a wall display or a corner of a monitor).
  * - The screen is green while it reads, and red when the timecode is lost. The rate and the source are small below
  *   it, and fade after 30 s.
  * - Without a Tap, it shows UTC at 100 fps from the clock of this computer. The skin comes from the address or the
  *   last one used.
- * - The page polls the Tap (/api/ltc) while it shows. The POP OUT key of the TC-R module opens it.
+ * - The page polls the Tap (/api/ltc) while it shows. The POP OUT key of the M752R module opens it.
  */
 
 import { dotNameSvg } from '../../src/views/xtm/lib/dot-name';
@@ -29,7 +29,7 @@ export const TCR_PAGE = /\/tcr\/?$/.test(location.pathname) || new URLSearchPara
 
 /** Replaces the console with the big reader. Why: src/app.ts calls it on the /tcr address. */
 export function mountTcrPage(): void {
-  document.title = 'TC-R · XTM';
+  document.title = 'M752R · XTM';
   document.documentElement.classList.add('tcr-page-on');
   const el = document.createElement('main');
   el.className = 'tcr-page';
@@ -58,7 +58,7 @@ export function mountTcrPage(): void {
   requestAnimationFrame(draw);
 }
 
-/** Opens the pop-out in its own window: TC-R, or TCRC (the compare). Why: the POP OUT and TCRC keys of TC-R call it. */
+/** Opens the pop-out in its own window: M752R, or TCRC (the compare). Why: the POP OUT and TCRC keys of M752R call it. */
 export function popOutTcr(compare = false): void {
   const url = location.pathname.replace(/[^/]*$/, '') + (compare ? 'tcrc' : 'tcr');
   const w = window.open(url, compare ? 'xtm-tcrc' : 'xtm-tcr', `popup,width=${Math.min(screen.availWidth, 1600)},height=${compare ? 520 : 420}`);

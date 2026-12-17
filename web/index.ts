@@ -1,6 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The LTC rack (SCIENCE ▸ LTC): TCGMXL, seven TCG modules, the TCG-80 and TC-R in one rack (the blanks fill it).
+ * The LTC rack (SCIENCE ▸ LTC): ten modules. Each generator is an M752G (the MXL clock, one for each of the seven rates,
+ * and the SKOTEL). The reader is the M752R. The foot of each M752G tells its rate.
  *
  * Why: the user asked for it (user, 2026-12-06: "LTC generators TC24 TC25 TC29 TC30 TC59 TC60 TC100 … take a 1PPS
  * from the NTP generator and create new mono transmitters … 3 generators per LTC frequency: UTC, Computer time and
@@ -20,9 +21,9 @@
  *                  RUN"). It is lit while its flow is written and its transmitter sends. Only a generator that runs
  *                  shows its timecode (the screens of the others are dark).
  *
- *   TC-R           The reader: any flow in, the timecode and the bits of each word out (TCR.ts).
+ *   M752R          The reader: any flow in, the timecode and the bits of each word out (TCR.ts).
  *
- *   SKOTEL         Between TCG60 and TCG100 (user, 2026-12-08), the TCG-80: four banks of red digits, thumbwheels to
+ *   SKOTEL         Between 60 and 100 fps (user, 2026-12-08), the SKOTEL TCG-80: four banks of red digits, thumbwheels to
  *                  set the start, SET TIME, RUN / HOLD (SKOTEL.ts).
  *
  * The Tap makes the timecode (LTC.WBSps.ca/rust, wbs_generators::ltc). The screen of a running generator counts from
@@ -62,6 +63,10 @@ const spkId = (key: string, ref: Ref) => 200 + RATES.findIndex((r) => r.key === 
 const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET', tai: 'TAI' };
 /** The colour of each reference (user, 2026-12-06: "three different colours time codes"). Why: the frame screen shows it. */
 const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow', tai: 'green' };
+/** The model number on each generator. Why: one model for all rates (user, 2026-12-17); the foot tells the rate. */
+const MODEL = 'M752G';
+/** Gives the model and the rate ("M752G 25"). Why: the tooltips and the screen reader must tell the seven apart. */
+const tag = (r: Rate) => `${MODEL} ${r.name}`;
 /** Escapes text for HTML. Why: labels and offsets go into innerHTML. */
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -70,18 +75,18 @@ function offsetPick(r: Rate): string {
   const st = ltc.state, cur = st?.rates.find((x) => x.key === r.key)?.offset_s ?? 0;
   const list = st?.offsets ?? [{ s: cur, label: offsetText(cur) }];
   const opts = list.map((o) => `<option value="${o.s}"${o.s === cur ? ' selected' : ''}>UTC${esc(o.label)}</option>`).join('');
-  return `<select class="ltc-offset" data-ltc-offset="${r.key}" data-dm-cols="9" aria-label="${r.model} OFFSET: UTC plus"${ltc.online ? '' : ' disabled'}>${opts}</select>`;
+  return `<select class="ltc-offset" data-ltc-offset="${r.key}" data-dm-cols="9" aria-label="${tag(r)} OFFSET: UTC plus"${ltc.online ? '' : ' disabled'}>${opts}</select>`;
 }
 
 /** Gives the HTML of one generator: legend, lamp, OFFSET pick, LISTEN and RUN. Why: each TCG module has three. */
 function genHtml(r: Rate, ref: Ref): string {
   const flow = `wbs-ltc-${r.key}-${ref}`;
   const lamp = ref === 'utc' ? `<i class="ir-led ir-led-green ltc-lock" data-ltc-lock="${r.key}" title="NTP synchronized: the UTC second is the 1PPS"></i>` : '';
-  return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
+  return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${tag(r)} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
       <div class="ltc-legend">${NAMES[ref]}${lamp}</div>
       ${ref === 'offset' ? offsetPick(r) : ''}
-      <span class="ltc-run-row ltc-listen-row"><button type="button" class="ltc-listen${speaker.playing === spkId(r.key, ref) ? ' lit' : ''}${armed === `${r.key}:${ref}` ? ' armed' : ''}" data-ltc-listen="${r.key}:${ref}" aria-pressed="${speaker.playing === spkId(r.key, ref)}" aria-label="${r.model} ${NAMES[ref]} LISTEN" title="${esc(speaker.playing === spkId(r.key, ref) ? `LISTEN: ${r.model} ${NAMES[ref]} is playing on this computer's speakers; press to stop` : `LISTEN: ${r.model} ${NAMES[ref]} made in this browser and played on this computer's speakers. LTC is a loud, harsh buzz: turn the speakers down first; press twice`)}"><i></i></button><b>LISTEN</b><span class="dm-name ltc-warn" data-ltc-warn="${r.key}:${ref}" style="--dm-cols:7"></span></span>
-      <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) || always(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${r.model} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref) || always(r.key, ref)}"${!ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"' : always(r.key, ref) ? ' disabled title="TC100 UTC always runs: the house timecode, TC-R reads it"' : ' title="RUN: the timecode and its transmitter (lit while they run)"'}></button><b>RUN</b></span>
+      <span class="ltc-run-row ltc-listen-row"><button type="button" class="ltc-listen${speaker.playing === spkId(r.key, ref) ? ' lit' : ''}${armed === `${r.key}:${ref}` ? ' armed' : ''}" data-ltc-listen="${r.key}:${ref}" aria-pressed="${speaker.playing === spkId(r.key, ref)}" aria-label="${tag(r)} ${NAMES[ref]} LISTEN" title="${esc(speaker.playing === spkId(r.key, ref) ? `LISTEN: ${tag(r)} ${NAMES[ref]} is playing on this computer's speakers; press to stop` : `LISTEN: ${tag(r)} ${NAMES[ref]} made in this browser and played on this computer's speakers. LTC is a loud, harsh buzz: turn the speakers down first; press twice`)}"><i></i></button><b>LISTEN</b><span class="dm-name ltc-warn" data-ltc-warn="${r.key}:${ref}" style="--dm-cols:7"></span></span>
+      <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) || always(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${tag(r)} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref) || always(r.key, ref)}"${!ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"' : always(r.key, ref) ? ' disabled title="TC100 UTC always runs: the house timecode, M752R reads it"' : ' title="RUN: the timecode and its transmitter (lit while they run)"'}></button><b>RUN</b></span>
     </div>`;
 }
 
@@ -90,14 +95,14 @@ const always = (key: string, ref: Ref) => key === '100' && (ref === 'utc' || ref
 
 /** Gives the HTML of one TCG module (one rate). Why: the rack has one module for each rate. */
 function moduleHtml(r: Rate): string {
-  return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${r.model} LTC Generator ${r.name} fps" title="${r.model}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${r.model}</span></div>
+  return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${MODEL} LTC Generator ${r.name} fps" title="${MODEL}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>
     <!-- the frames ONLY, big: the last two digits of the running generator's timecode (user, 2026-12-06: "all displays
          on all tcg at the top shall be the last two digits ONLY"; earlier "just show the trailing number change"):
          UTC first, then COMPUTER TIME, then OFFSET, in its colour; the three under it RUN keys -->
     <div class="ltc-big" data-ltc-big="${r.key}"><span class="dm-name ltc-div" data-ltc-div="FF" title="FF"></span></div>
     ${REFS.map((ref) => genHtml(r, ref)).join('')}
-    <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name}</div>
+    <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name} FPS</div>
   </section>`;
 }
 
@@ -126,7 +131,7 @@ function showFrame(el: Element, r: Rate, ff: string, ink: DotColour): void {
 }
 
 /**
- * The view of the LTC rack: TCGMXL, the seven TCG modules, the TCG-80 and TC-R.
+ * The view of the LTC rack: the MXL clock, the seven rates, the SKOTEL and the M752R reader.
  *
  * Why: the XTM makes one LtcView for the SCIENCE ▸ LTC rack (src/app.ts).
  */

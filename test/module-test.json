@@ -1,6 +1,6 @@
 {
   "views": [
-    {"view": "ltc", "minModules": 10, "models": ["TCGMXL", "TCG24", "TCG25", "TCG29", "TCG30", "TCG59", "TCG60", "TCG100", "TC-R"], "goldenText": false}
+    {"view": "ltc", "minModules": 10, "models": ["M752G", "M752R"], "selectors": {".ltc-mod[data-ltc]": 7, ".mxl-clk": 1, ".sk-mod": 1, ".tcr-mod": 1}, "goldenText": false}
   ],
   "rust": {"crates": ["wbs-ltc"]},
   "api": [

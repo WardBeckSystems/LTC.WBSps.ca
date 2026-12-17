@@ -1,6 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * SKOTEL TCG-80 N, the time code generator: the 19" 1 RU face turned on its end, a cream plate, the red skotel badge.
+ * The SKOTEL, an M752G after the SKOTEL TCG-80 N time code generator: the 19" 1 RU face turned on its
+ * end, a cream plate, the red skotel badge.
  *
  * Why: the user asked for it (user, 2026-12-08: "module called SKOTEL … this is a TCG80", "it should be made vertical
  * so time set 4 banks of seven segments", "then a wheel set to set the starting time", "so the user can put their
@@ -15,7 +16,7 @@
  *   MODE                       The red knob: LINE (30 fps), DROP FRAME (29.97 DF), COLOR TIME (29.97 DF, CL lamp lit).
  *   TIME / DATE / ST309        The three-way bat (user, 2026-12-10: "alternate time / date / ST309 instead of time"):
  *                              what the digits show (the counter runs on below). TIME: the counter. DATE: year, month,
- *                              day. ST309: the eight user-bit groups in the code (group 1 first, as TC-R reads them).
+ *                              day. ST309: the eight user-bit groups in the code (group 1 first, as the M752R reads them).
  *                              At DATE and ST309, the Tap writes the date of today and the time zone of this computer
  *                              into the user bits as SMPTE ST 309 (BGF2 set). At TIME, the user bits are empty.
  *   VL                         Lit while it runs (locked to the clock of this computer).
@@ -128,8 +129,8 @@ const wheel = (i: number) =>
 export function skotelHtml(): string {
   const banks = BANKS.map((name, b) => `<div class="sk-bank"><div class="sk-legend">${name}</div>
       <div class="sk-row">${svgBank(b)}<span class="sk-wheels">${wheel(b * 2)}${wheel(b * 2 + 1)}</span></div></div>`).join('');
-  return `<section class="wbs-mod ltc-mod sk-mod${st.power ? '' : ' sk-off'}${st.themed ? ' sk-themed' : ''}" aria-label="SKOTEL TCG-80 Time Code Generator" title="SKOTEL TCG-80 N: time code generator; dial the start on the thumbwheels, SET TIME, RUN">
-    <div class="wbs-mod-top"><button type="button" class="sk-logo" data-sk="face" title="The face: the theme's colours / Skotel cream">${MARK}</button><i class="wbs-screw"></i><span>TCG-80</span></div>
+  return `<section class="wbs-mod ltc-mod sk-mod${st.power ? '' : ' sk-off'}${st.themed ? ' sk-themed' : ''}" aria-label="M752G SKOTEL Time Code Generator" title="M752G SKOTEL: time code generator; dial the start on the thumbwheels, SET TIME, RUN">
+    <div class="wbs-mod-top"><button type="button" class="sk-logo" data-sk="face" title="The face: the theme's colours / Skotel cream">${MARK}</button><i class="wbs-screw"></i><span>M752G</span></div>
     ${banks}
     <div class="sk-ctl">
       <button type="button" class="sk-key" data-sk="set" aria-label="SET TIME: start from the thumbwheels"><i></i><b>SET TIME</b></button>

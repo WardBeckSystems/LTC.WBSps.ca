@@ -55,7 +55,7 @@ pub fn plug() {
 }
 
 /// Gives the signal path of the flow of an LTC generator (wbs_plugin::path): the clock that it reads and the code
-/// that it writes. The generator is its origin ("generator: <model> LTC <rate> <ref>"), so the signal map (XTM #25)
+/// that it writes. The generator is its origin ("generator: M752G LTC <rate> <ref>"), so the signal map (XTM #25)
 /// has an edge back to an origin.
 ///
 /// Why: the signal path view shows where a timecode flow comes from.
@@ -77,10 +77,9 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
                 "tai" => "the MXL clock (PTP / TAI), TAI with no leap seconds".to_string(),
                 _ => format!("the MXL clock (PTP / TAI), UTC offset {}", crate::offset_text(r["offset_s"].as_i64().unwrap_or(0))),
             };
-            let model = r["model"].as_str().unwrap_or("");
             let name = r["name"].as_str().unwrap_or("");
             return Some(
-                Hop::new().origin(format!("generator: {model} LTC {name} {rf}")).step(format!("{model} LTC generator: SMPTE 12M linear timecode at {name}, read off {clock}, mono 48 kHz")),
+                Hop::new().origin(format!("generator: M752G LTC {name} {rf}")).step(format!("M752G LTC generator: SMPTE 12M linear timecode at {name}, read off {clock}, mono 48 kHz")),
             );
         }
     }

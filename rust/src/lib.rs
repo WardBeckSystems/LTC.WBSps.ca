@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The LTC generators and the TC-R reader. The XTM shows them as the SCIENCE ▸ LTC rack.
+//! The LTC generators and the M752R reader. The XTM shows them as the SCIENCE ▸ LTC rack.
 //!
 //! Why: the user asked for them (user, 2026-12-06: "LTC generators TC24 TC25 TC29 TC30 TC59 TC60 TC100 … take a
 //! 1PPS from the NTP generator and create new mono transmitters … 3 generators per LTC frequency: UTC, Computer time
@@ -25,7 +25,7 @@
 //! - writer.rs: the writing loop of the generators.
 //! - clock.rs: the offset of the local zone and the NTP state.
 //! - store.rs: the settings in ltc.json.
-//! - reader.rs: TC-R, the two LTC readers.
+//! - reader.rs: M752R, the two LTC readers.
 //! - skotel.rs: the SKOTEL TCG-80 generator.
 //! - plugin.rs: the plugin that connects the crate to the Tap host.
 //!
@@ -33,7 +33,7 @@
 //!                  offset_s, gens: [{ref, flow_id, label, tc, locked, active}]}]}
 //! POST /api/ltc   {"key": "29df", "offset_s": 19800}  (the OFFSET generator of that rate)
 //!                 {"key": "29df", "ref": "utc", "active": true}  (start or stop one generator)
-//!                 {"reader": {"source": "<flow id>", "channel": 0}}  (TC-R, the reader: reader.rs)
+//!                 {"reader": {"source": "<flow id>", "channel": 0}}  (M752R, the reader: reader.rs)
 
 mod clock;
 mod plugin;
@@ -192,7 +192,7 @@ pub fn start() {
 }
 
 /// Gives the devices of the LTC rack (GET /api/plugins): each generator (seven rates × UTC / COMPUTER / OFFSET, then
-/// TC100 TAI), the SKOTEL TCG-80, then the two TC-R readers.
+/// TC100 TAI), the SKOTEL TCG-80, then the two M752R readers.
 ///
 /// Why: the devices list shows each generator and reader. The call is fast: atomics, and the state of the readers
 /// under their locks.
@@ -272,7 +272,7 @@ pub fn status() -> Value {
 
 /// The index of TC100 UTC (100 fps, UTC). It always runs, and nobody can stop it.
 ///
-/// Why: the user asked for it (user, 2026-12-06: "TC100UTC must always be on … it cannot be shut off"). TC-R reads it
+/// Why: the user asked for it (user, 2026-12-06: "TC100UTC must always be on … it cannot be shut off"). M752R reads it
 /// when no other source is picked.
 pub const ALWAYS: usize = 6 * 3;
 /// The flow id of TC100 UTC. Why: the readers use it as the default source.
@@ -281,7 +281,7 @@ pub const ALWAYS_FLOW: &str = "wbs-ltc-100-utc";
 /// POST /api/ltc: changes the TCG-80, a reader, a START or an OFFSET, and gives the new status.
 ///
 /// - {"skotel": {...}}: the TCG-80 (skotel.rs).
-/// - {"reader": {...}} or {"reader2": {...}}: a TC-R reader (reader.rs).
+/// - {"reader": {...}} or {"reader2": {...}}: a M752R reader (reader.rs).
 /// - {"key", "ref", "active"}: starts or stops one generator. TC100 UTC and TC100 TAI cannot stop.
 /// - {"key", "offset_s"}: the OFFSET of that rate, from OFFSETS_MIN.
 ///

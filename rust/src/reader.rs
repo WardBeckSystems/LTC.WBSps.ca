@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! TC-R: the two LTC readers.
+//! M752R: the two LTC readers.
 //!
 //! Why: the user asked for a reader (user, 2026-12-06: "a time code reader and decoder … an audio receiver that has
 //! a list of started LTC and a few audio inputs … it can listen to LTC and decode and decipher the bits that make it
@@ -28,7 +28,7 @@ use std::time::Duration;
 use wbs_generators::ltc::{rate_of, Decoder, Word};
 use wbs_rackio::{lock, Reader};
 
-/// The samples of raw PCM in the status: 10 ms at 48 kHz (20 … 80 bit cells). Why: the AUDIO scope of TC-R shows them.
+/// The samples of raw PCM in the status: 10 ms at 48 kHz (20 … 80 bit cells). Why: the AUDIO scope of M752R shows them.
 const SCOPE: usize = 480;
 
 /// The state of one reader. Why: the thread writes it, and the API reads it.
@@ -54,7 +54,7 @@ struct State {
     at: Option<(std::time::Instant, f64, f64)>,
 }
 
-/// The number of TC-R receivers. Why: the user asked for a second receiver (2026-12-10).
+/// The number of M752R receivers. Why: the user asked for a second receiver (2026-12-10).
 pub const N: usize = 2;
 
 /// Gives the state of reader `i`. The first call reads the saved sources. Why: one state for each reader.
@@ -173,7 +173,7 @@ fn run(i: usize) {
     }
 }
 
-/// Gives the state of reader `i` for GET /api/ltc ("reader", "reader2"). Why: the TC-R face shows it.
+/// Gives the state of reader `i` for GET /api/ltc ("reader", "reader2"). Why: the M752R face shows it.
 pub fn status(i: usize) -> Value {
     let g = lock(st(i));
     let fresh = g.recent.last().is_some_and(|(t, _)| t.elapsed() < Duration::from_millis(250));
@@ -202,7 +202,7 @@ pub fn status(i: usize) -> Value {
     })
 }
 
-/// Gives TC-R reader `i` (from 0) as a device (GET /api/plugins). It is on while it decodes words.
+/// Gives M752R reader `i` (from 0) as a device (GET /api/plugins). It is on while it decodes words.
 ///
 /// Why: the devices list shows each reader and its source.
 pub fn device(i: usize) -> wbs_plugin::Device {
@@ -210,7 +210,7 @@ pub fn device(i: usize) -> wbs_plugin::Device {
     let locked = g.recent.last().is_some_and(|(t, _)| t.elapsed() < Duration::from_millis(250));
     wbs_plugin::Device {
         id: format!("tc-r{}", i + 1),
-        label: format!("TC-R {}", i + 1),
+        label: format!("M752R {}", i + 1),
         kind: "timecode-reader".into(),
         on: locked,
         reads: (!g.source.is_empty()).then(|| g.source.clone()).into_iter().collect(),
