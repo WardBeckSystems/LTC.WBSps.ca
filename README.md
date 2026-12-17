@@ -1,5 +1,20 @@
 # M752G and M752R: the timecode generators and the timecode reader
 
+<!-- made:top -->
+| Module | What it does | Live module | Archive document | Core code |
+|---|---|---|---|---|
+| **M752G Timecode Generator, TAI** | THE MXL CLOCK AS TIMECODE, 100 FPS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 24 fps** | SMPTE TIMECODE AT 24 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 25 fps** | SMPTE TIMECODE AT 25 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 29.97 DF fps** | SMPTE TIMECODE AT 29.97 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 30 fps** | SMPTE TIMECODE AT 30 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 59.94 DF fps** | SMPTE TIMECODE AT 59.94 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 60 fps** | SMPTE TIMECODE AT 60 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 100 fps** | SMPTE TIMECODE AT 100 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, SKOTEL** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752R Timecode Reader** | READS AND COMPARES TWO TIMECODES | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+<!-- /made:top -->
+
 The **M752G** makes SMPTE timecode (LTC), a clock that travels as sound. The **M752R** reads it and compares two of them.
 Use them to give recorders, editors and cameras the same time.
 
@@ -13,17 +28,81 @@ Seven rates (TC24 TC25 TC29 TC30 TC59 TC60 TC100) × three references (UTC, comp
 48 kHz MXL flows `wbs-ltc-<rate>-<utc|computer|offset>`. Each flow has its own AES67 transmitter. TC100 TAI is the
 22nd flow. The house timecode comes from the MXL clock.
 
-## The modules
+## Front
 
-All generators have one model number, M752G. The foot of each one tells its rate. The numbers come from the M752 strobe
-generator, the catalogue family. Before 2026-12-17 the faces were TCGMXL, TCG24 … TCG100, TCG-80 and TC-R.
+<!-- made:front -->
+<img src="docs/front.png" alt="The front of the M752G Timecode Generator, TAI" height="420">
+<img src="docs/front-m752g-smpte-ltc-gen-24-fps.png" alt="The front of the M752G Timecode Generator, 24 fps" height="420">
+<img src="docs/front-m752g-smpte-ltc-gen-25-fps.png" alt="The front of the M752G Timecode Generator, 25 fps" height="420">
+<img src="docs/front-m752g-smpte-ltc-gen-29-97-df.png" alt="The front of the M752G Timecode Generator, 29.97 DF fps" height="420">
+<img src="docs/front-m752g-smpte-ltc-gen-30-fps.png" alt="The front of the M752G Timecode Generator, 30 fps" height="420">
+<img src="docs/front-m752g-smpte-ltc-gen-59-94-df.png" alt="The front of the M752G Timecode Generator, 59.94 DF fps" height="420">
+<img src="docs/front-m752g-smpte-ltc-gen-60-fps.png" alt="The front of the M752G Timecode Generator, 60 fps" height="420">
+<img src="docs/front-m752g-smpte-ltc-gen-100-fps.png" alt="The front of the M752G Timecode Generator, 100 fps" height="420">
+<img src="docs/front-m752g-time-code-generator.png" alt="The front of the M752G Timecode Generator, SKOTEL" height="420">
+<img src="docs/front-m752r.png" alt="The front of the M752R Timecode Reader" height="420">
+<!-- /made:front -->
 
-| Module | At its foot | What it does |
-|---|---|---|
-| **M752G** | GEN TAI | The MXL clock: TAI at 100 fps (always runs, sent as LTC on its own AES67 transmitter, .182) and LEAP (TAI − UTC, 37 s). |
-| **M752G** × 7 | GEN 24 FPS … GEN 100 FPS (GEN 29.97 DF and GEN 59.94 DF: drop frame) | One rate each. Three generators: UTC (green), COMPUTER TIME (blue), OFFSET (yellow). Each has LISTEN and RUN. The big screen shows the two frame digits of the running generator. |
-| **M752G**, the SKOTEL | TIME CODE GENERATOR | Starts from a time that you set. Four banks of red digits, thumbwheels, SET TIME, RUN / HOLD, MODE, TIME / DATE / ST309, POWER. While on, it writes `wbs-ltc-skotel`. |
-| **M752R** | TIMECODE READER | Two receivers, their timecodes and lamps, OFFSET 2 − 1, RATE, USER BITS, BITS, the AUDIO scope (hold the model number), POP OUT (`/tcr`) and TCRC (`/tcrc`). |
+## In its bucket
+
+<!-- made:bucket -->
+<img src="docs/bucket.png" alt="The whole bucket: LTC in the XTM" width="100%">
+<!-- /made:bucket -->
+
+## Its board
+
+<!-- made:board -->
+Hold the model number M752G for 0.6 s: the board opens.
+
+<img src="docs/pcb.png" alt="The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT" width="100%">
+<!-- /made:board -->
+
+## How to use
+
+<!-- made:use -->
+Open the XTM at [#ltc](https://xtm.wbsps.ca/#ltc). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
+
+**M752G Timecode Generator, TAI**
+
+1. WATCH RUN. It is always on.
+2. WATCH LEAP: the seconds TAI is ahead.
+3. WATCH TAI count.
+
+**M752G Timecode Generator, 24 fps, M752G Timecode Generator, 25 fps, M752G Timecode Generator, 29.97 DF fps, M752G Timecode Generator, 30 fps, M752G Timecode Generator, 59.94 DF fps and M752G Timecode Generator, 60 fps**
+
+1. PUSH RUN at UTC, COMPUTER TIME or OFFSET.
+2. PICK the zone on the OFFSET screen.
+3. TURN your speakers down. LTC is loud.
+4. PUSH LISTEN twice to hear the code.
+5. WATCH the big frame digits count.
+
+**M752G Timecode Generator, 100 fps**
+
+1. WATCH RUN at UTC. It is always on.
+2. PUSH RUN at COMPUTER TIME or OFFSET.
+3. PICK the zone on the OFFSET screen.
+4. TURN your speakers down. LTC is loud.
+5. PUSH LISTEN twice to hear the code.
+6. WATCH the big frame digits count.
+
+**M752G Timecode Generator, SKOTEL**
+
+1. PUSH POWER if the digits are dark.
+2. TURN the wheels to the start time.
+3. PUSH the red knob to pick LINE.
+4. PUSH SET TIME to load the wheels.
+5. PUSH RUN / HOLD until VL lights.
+6. WATCH the FRAME digits count.
+
+**M752R Timecode Reader**
+
+1. PICK the timecode at RECEIVER.
+2. WATCH LOCK light. RATE shows the rate.
+3. PICK another timecode at RECEIVER 2.
+4. WATCH OFFSET 2 - 1: the difference.
+5. PUSH POP OUT for a big screen.
+6. WATCH TIMECODE count in green.
+<!-- /made:use -->
 
 ## Controls
 
@@ -35,7 +114,93 @@ generator, the catalogue family. Before 2026-12-17 the faces were TCGMXL, TCG24 
 | LISTEN | Makes the LTC of the generator in the browser (`web/ltc-speaker.ts`, no Tap necessary) and plays it on the speakers of this computer at −20 dBFS. LTC is a loud, harsh buzz: the first push shows a warning on the generator (yellow, blinking LOUD! / AGAIN). A second push within 6 s plays. A push while it plays stops it. |
 | RECEIVER, RECEIVER 2 (M752R) | The flow that each receiver reads: the started LTC first, then the other flows. The default is TC100 UTC. |
 
+## Ins and outs
+
+<!-- made:io -->
+| Module |  | Flow | Channels | Rate |
+|---|---|---|---|---|
+| M752G | out | `wbs-ltc-<n>-tai` | – | 100 Hz |
+| M752G | out | `wbs-ltc-<n>-utc` | – | 24 Hz |
+| M752G | out | `wbs-ltc-<n>-utc` | – | 25 Hz |
+| M752G | out | `wbs-ltc-29df-utc` | – | 29df Hz |
+| M752G | out | `wbs-ltc-<n>-utc` | – | 30 Hz |
+| M752G | out | `wbs-ltc-59df-utc` | – | 59df Hz |
+| M752G | out | `wbs-ltc-<n>-utc` | – | 60 Hz |
+| M752G | out | `wbs-ltc-<n>-utc` | – | 100 Hz |
+| M752G | out | `wbs-ltc-skotel` | – | – |
+| M752R | in | `wbs-ltc-<n>-utc` | – | – |
+
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `ltc/24/utc/active` is `GetLtc24UtcActive` and `SetLtc24UtcActive`.
+<!-- /made:io -->
+
 ## API
+
+<!-- made:api -->
+The Tap answers on `http://localhost:8467`. The answers below are from a Tap with no settings, cut where "…" stands. Send a body with `curl -s localhost:8467/<route> -d '<body>'`.
+
+**`GET /api/ltc`**
+
+```json
+{
+  "running": true,
+  "ntp": { "synchronized": false, "pps": false },
+  "local_offset_s": 0,
+  "offsets": [{ "s": -43200, "label": "-12:00" }, "… 37 more"],
+  "error": "clock stepped 22502 ms",
+  "rates": [
+    { "key": "24", "model": "TC24", "fps": 24, "name": "24", "drop": false, "…": "2 more keys" },
+    "… 6 more"
+  ],
+  "reader": {
+    "source": "wbs-ltc-100-utc",
+    "channel": 0,
+    "label": "LTC 100 UTC",
+    "channels": 1,
+    "locked": true,
+    "tc": "15:21:15:78",
+    "rate": "100",
+    "drop": false,
+    "…": "11 more keys"
+  },
+  "reader2": {
+    "source": "wbs-ltc-100-utc",
+    "channel": 0,
+    "label": "LTC 100 UTC",
+    "channels": 1,
+    "locked": true,
+    "tc": "15:21:15:78",
+    "rate": "100",
+    "drop": false,
+    "…": "11 more keys"
+  },
+  "compare": {
+    "locked": true,
+    "a": true,
+    "b": true,
+    "offset_s": -0.002753,
+    "offset_frames": -0.28,
+    "fps": 100
+  },
+  "skotel": {
+    "flow_id": "wbs-ltc-skotel",
+    "label": "M752G SKOTEL",
+    "active": false,
+    "run": false,
+    "mode": "line",
+    "show": "time",
+    "user": "00000000",
+    "tc": "00:00:00:00"
+  }
+}
+```
+
+**`POST /api/ltc`**. The answer is the new state, as `GET` gives it.
+
+```jsonc
+{"key":"24","ref":"utc","active":false}
+{"key":"24","ref":"computer","active":false}
+```
+<!-- /made:api -->
 
 ```
 GET  /api/ltc   {running, ntp: {synchronized, pps}, local_offset_s, offsets: [{s, label}], error, rates: [{key, model,
@@ -50,7 +215,149 @@ POST /api/ltc   {"skotel": {"power", "run", "mode", "from_s", "show", "zone_min"
 The Tap keeps the settings in `ltc.json`, `ltc-reader.json` and `ltc-reader-2.json` beside its log. The parameters
 `ltc/<rate key>/<ref>/active` give RUN to IS-07, IS-12, the API card and LOGIC.
 
+## Parameters
+
+<!-- made:params -->
+| Path | Label | Kind | Range | Unit | Step |  |
+|---|---|---|---|---|---|---|
+| `ltc/<n>/utc/active`, n = 24, 25, 30, 60, 100 | LTC 24 UTC · START | bool | true, false | – | – | get, set |
+| `ltc/<n>/computer/active`, n = 24, 25, 30, 60, 100 | LTC 24 COMPUTER · START | bool | true, false | – | – | get, set |
+| `ltc/<n>/offset/active`, n = 24, 25, 30, 60, 100 | LTC 24 OFFSET · START | bool | true, false | – | – | get, set |
+| `ltc/29df/utc/active` | LTC 29.97 DF UTC · START | bool | true, false | – | – | get, set |
+| `ltc/29df/computer/active` | LTC 29.97 DF COMPUTER · START | bool | true, false | – | – | get, set |
+| `ltc/29df/offset/active` | LTC 29.97 DF OFFSET · START | bool | true, false | – | – | get, set |
+| `ltc/59df/utc/active` | LTC 59.94 DF UTC · START | bool | true, false | – | – | get, set |
+| `ltc/59df/computer/active` | LTC 59.94 DF COMPUTER · START | bool | true, false | – | – | get, set |
+| `ltc/59df/offset/active` | LTC 59.94 DF OFFSET · START | bool | true, false | – | – | get, set |
+| `ltc/<n>/tai/active`, n = 100 | LTC 100 TAI · START | bool | true, false | – | – | get, set |
+
+All of them, with their values now: `GET /api/params`.
+<!-- /made:params -->
+
+## Hooks and handles
+
+<!-- made:hooks -->
+### DSP and engine
+
+Crate [`wbs-ltc`](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src)
+
+| Public item | What it does |
+|---|---|
+| `fn plug()` | Connects the LTC generators to the host: the plugin, the signal path and the parameters. |
+| `const SAMPLE_RATE: u32 = 48_000` | The sample rate of each LTC flow, in Hz. |
+| `const REFS: [&str; 3] = ["utc", "computer", "offset"]` | The three references of a rate. |
+| `const OFFSETS_MIN: [i64; 38]` | The zone offsets of the OFFSET red list, in minutes (UTC-12:00 … UTC+14:00, with the half and three-quarter hours). |
+| `fn flow_id(r: &Rate, rf: &str) -> String` | Gives the flow id of a generator: "wbs-ltc-&lt;rate key>-&lt;ref>". |
+| `fn offset_text(s: i64) -> String` | Gives an offset in seconds as text: "+05:30", "-03:30", "±00:00". |
+| `fn label(r: &Rate, rf: &str) -> String` | Gives the label of a flow: "LTC 29.97 DF UTC", "LTC 25 COMPUTER", "LTC 30 OFFSET". |
+| `fn tx_slot(flow_id: &str) -> Option<usize>` | Gives the index of the AES67 group of a generator: .161 … .181, rate by rate, UTC / COMPUTER / OFFSET; TC100 TAI .182. |
+| `const TAI_GEN: usize = RATES.len() * 3` | The index of the TAI generator: TC100 on TAI, with no leap seconds (the MXL clock itself). |
+| `const TAI_RATE: usize = 6` | The index of the rate of the TAI generator in RATES (TC100). |
+| `fn gen_of(k: usize) -> (usize, &'static str)` | Gives the rate (an index into RATES) and the reference of generator `k`. |
+| `fn start()` | Starts the side thread of the clocks, the writer, the TCG-80 and the readers (one time). |
+| `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices of the LTC bucket (GET /api/plugins): each generator (seven rates × UTC / COMPUTER / OFFSET, then TC100 TAI), the SKOTEL TCG-80, then the two … |
+| `fn status() -> Value` | GET /api/ltc: the clocks, the offsets, each rate with its generators, the readers, the comparison and the TCG-80. |
+| `const ALWAYS: usize = 6 * 3` | The index of TC100 UTC (100 fps, UTC). |
+| `const ALWAYS_FLOW: &str = "wbs-ltc-100-utc"` | The flow id of TC100 UTC. |
+| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | POST /api/ltc: changes the TCG-80, a reader, a START or an OFFSET, and gives the new status. - {"skotel": {...}}: the TCG-80 (skotel.rs). - {"reader": {...}} … |
+
+### Face
+
+<details>
+<summary>29 exports</summary>
+
+| Export | File | What it is |
+|---|---|---|
+| `mxlHtml()` | [web/MXL.ts](web/MXL.ts) | Gives the HTML of the MXL clock module. |
+| `paintMxl(root)` | [web/MXL.ts](web/MXL.ts) | Draws the TAI timecode at each frame, and LEAP one time. |
+| `skotelHtml()` | [web/SKOTEL.ts](web/SKOTEL.ts) | Gives the HTML of the TCG-80 module. |
+| `paintSkotel(root)` | [web/SKOTEL.ts](web/SKOTEL.ts) | Draws the banks and the VL lamp at each frame while the bucket shows. |
+| `wireSkotel(root, redraw)` | [web/SKOTEL.ts](web/SKOTEL.ts) | Connects the controls of the TCG-80 one time on the bucket. |
+| `pick(i)` | [web/TCR.ts](web/TCR.ts) | Gives the RECEIVER pick of receiver `i`: the started LTC first, then the other flows. |
+| `const tcrExtra` | [web/TCR.ts](web/TCR.ts) | The raw audio on the circuit board of TC-R (hold the model number): what receiver 1 hears. |
+| `tcrHtml()` | [web/TCR.ts](web/TCR.ts) | Gives the HTML of the TC-R module. |
+| `paintTcr(root)` | [web/TCR.ts](web/TCR.ts) | Draws what the Tap read: the anchors, the offset, RATE, USER, the lamps, the level, the scope and the bits. |
+| `runTcr(root)` | [web/TCR.ts](web/TCR.ts) | Draws the predicted label of each receiver at each frame (only the half that changed). |
+| `class LtcView` | [web/index.ts](web/index.ts) | The view of the LTC bucket: the MXL clock, the seven rates, the SKOTEL and the M752R reader. |
+| `const speaker` | [web/ltc-speaker.ts](web/ltc-speaker.ts) | The one speaker of the page. |
+| `const readerOf` | [web/ltc.ts](web/ltc.ts) | Gives reader 0 or reader 1 of a state. |
+| `compareText(c)` | [web/ltc.ts](web/ltc.ts) | Gives an offset as text: frames to two places, and milliseconds. |
+| `const REFS` | [web/ltc.ts](web/ltc.ts) | The three references of each rate, in the order of the modules. |
+| `const ltc` | [web/ltc.ts](web/ltc.ts) | The one client of the LTC bucket. |
+| `const tcSplitHtml` | [web/tc-split.ts](web/tc-split.ts) | Gives the markup of a split screen, with `attr` on its outer span. |
+| `paintTcSplit(el, text, ink)` | [web/tc-split.ts](web/tc-split.ts) | Writes `text` into a split screen: HH:MM:SS: on the left, the two frame digits on the right. |
+| `const TCR_PAGE` | [web/tcr-page.ts](web/tcr-page.ts) | True on the address …/tcr or ?tcr. |
+| `mountTcrPage()` | [web/tcr-page.ts](web/tcr-page.ts) | Replaces the console with the big reader. |
+| `popOutTcr(compare)` | [web/tcr-page.ts](web/tcr-page.ts) | Opens the pop-out in its own window: M752R, or TCRC (the compare). |
+| `const TCRC_PAGE` | [web/tcr-page.ts](web/tcr-page.ts) | True on the address …/tcrc or ?tcrc. |
+| `mountTcrcPage()` | [web/tcr-page.ts](web/tcr-page.ts) | Replaces the console with the TCRC page. |
+| `const RATES` | [web/timecode.ts](web/timecode.ts) | The seven rates as the Tap has them: key, model, frames each second as a ratio, drop frame. |
+| `const sepOf` | [web/timecode.ts](web/timecode.ts) | Gives the mark before the frames: ';' for drop frame, '.' at 100 fps, else ':'. |
+| `const tcText` | [web/timecode.ts](web/timecode.ts) | Gives "HH:MM:SS:FF" of a reader with the correct mark before the frames. |
+| `label(r, daySec)` | [web/timecode.ts](web/timecode.ts) | Gives the label of the instant `daySec` seconds after midnight (the ltc::label of the Tap). |
+| `daySecOf(r, tc)` | [web/timecode.ts](web/timecode.ts) | Gives the seconds after midnight of a label (for drop frame, without the skipped labels). |
+| `offsetText(s)` | [web/timecode.ts](web/timecode.ts) | Gives an offset as text: "+05:30", "-03:30", "±00:00" (the offset_text of the Tap). |
+
+</details>
+
+`data-*` handles (the code looks for them): `data-bits`, `data-ff`, `data-ltc-big`, `data-ltc-div`, `data-ltc-listen`, `data-ltc-lock`, `data-ltc-offset`, `data-ltc-rx`, `data-ltc-start`, `data-ltc-warn`, `data-mxl`, `data-pre`, `data-s`, `data-shown`, `data-sk`, `data-sk-bank`, `data-sk-lamp`, `data-sk-wheel`, `data-tcr`, `data-tcr-lamp`, `data-tcr-pk`, `data-tcr-pop`, `data-tcr-rms`, `data-tcr-scope`, `data-tcrc-pk`, `data-tcrc-rms`, `data-tcrc-src`, `data-tcrc-tc`.
+
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-dm-cols`, `data-ltc`, `data-mode`, `data-show`.
+<!-- /made:hooks -->
+
+## Build with it
+
+<!-- made:build -->
+The crate `wbs-ltc` is a member of the workspace of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap), where this repo is `modules/LTC.WBSps.ca`. It builds there, not alone. Another crate of the workspace uses it with:
+
+```toml
+[dependencies]
+wbs-ltc = { path = "../../LTC.WBSps.ca/rust" }
+```
+
+The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
+
+```rust
+//! Makes one second of the 25 fps timecode that the M752G sends, and reads it back as the M752R does.
+use wbs_generators::ltc::{Decoder, Ltc, RATES};
+
+fn main() {
+    let rate = RATES.iter().find(|r| r.key == "25").unwrap();
+    let mut pcm = vec![0.0f64; wbs_ltc::SAMPLE_RATE as usize]; // one second, mono, 48 kHz
+    Ltc::new(*rate, wbs_ltc::SAMPLE_RATE).fill(10 * 3600 * 48_000, &mut pcm); // from 10:00:00:00
+    let pcm: Vec<f32> = pcm.iter().map(|v| *v as f32).collect();
+    let words = Decoder::new(wbs_ltc::SAMPLE_RATE).push(&pcm);
+    let last = words.last().expect("no timecode read");
+    println!("{}: {} words read, the last is {}", wbs_ltc::flow_id(rate, "utc"), words.len(), last.tc);
+    assert_eq!((last.tc.h, last.tc.m, last.tc.s), (10, 0, 0));
+}
+```
+
+Build and test:
+
+```sh
+git clone --recurse-submodules https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap && cd Ward-Beck-Audio-Tap
+cargo test -p wbs-ltc
+cargo run -p wbs-ltc --example use_it
+
+# the face, in the XTM
+git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
+npm install && npx vite
+```
+<!-- /made:build -->
+
 ## Reuse it
+
+<!-- made:reuse -->
+- **As a Tap plugin**: `wbs-ltc` plugs into the Audio Tap. Put it in the dependencies of `host/`; the host finds its `plug()`. Leave it out, and the Tap runs without it.
+- **As a plugin**: the bundle `wbs-ltc-gen` (VST3, CLAP) of [Ward-Beck-Plugin-Core](https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/tree/main/ltc).
+- **As a face**: the XTM mounts this repo as `LTC.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
+
+  ```ts
+  mountLazy(ltcStageEl, () => import('../LTC.WBSps.ca/web'), (m, el) => new m.LtcView(el).build());
+  ```
+- **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
+<!-- /made:reuse -->
 
 - **The timecode itself** (the 80-bit word, the encoder, the decoder) is not in this repository. It is `ltc` in
   [Ward-Beck-Generators](https://github.com/WardBeckSystems/Ward-Beck-Generators), crate `wbs-generators`: `Ltc::fill`
@@ -60,6 +367,28 @@ The Tap keeps the settings in `ltc.json`, `ltc-reader.json` and `ltc-reader-2.js
   the Audio Tap, run `cargo run -p wbs-ltc --example use_it`.
 - **Any program** can start a generator or read the timecode over the API above.
 - **The big screen** is a page of its own: open `/tcr` or `/tcrc` on any computer that can reach the Tap.
+
+## Test
+
+<!-- made:test -->
+The tests and the procedure by hand: [TEST.md](TEST.md). From the XTM's folder:
+
+```sh
+node tools/module-test.mjs LTC.WBSps.ca
+```
+<!-- /made:test -->
+
+## The modules
+
+All generators have one model number, M752G. The foot of each one tells its rate. The numbers come from the M752 strobe
+generator, the catalogue family. Before 2026-12-17 the faces were TCGMXL, TCG24 … TCG100, TCG-80 and TC-R.
+
+| Module | At its foot | What it does |
+|---|---|---|
+| **M752G** | GEN TAI | The MXL clock: TAI at 100 fps (always runs, sent as LTC on its own AES67 transmitter, .182) and LEAP (TAI − UTC, 37 s). |
+| **M752G** × 7 | GEN 24 FPS … GEN 100 FPS (GEN 29.97 DF and GEN 59.94 DF: drop frame) | One rate each. Three generators: UTC (green), COMPUTER TIME (blue), OFFSET (yellow). Each has LISTEN and RUN. The big screen shows the two frame digits of the running generator. |
+| **M752G**, the SKOTEL | TIME CODE GENERATOR | Starts from a time that you set. Four banks of red digits, thumbwheels, SET TIME, RUN / HOLD, MODE, TIME / DATE / ST309, POWER. While on, it writes `wbs-ltc-skotel`. |
+| **M752R** | TIMECODE READER | Two receivers, their timecodes and lamps, OFFSET 2 − 1, RATE, USER BITS, BITS, the AUDIO scope (hold the model number), POP OUT (`/tcr`) and TCRC (`/tcrc`). |
 
 ## Files
 
