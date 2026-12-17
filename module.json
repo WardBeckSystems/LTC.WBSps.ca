@@ -13,7 +13,7 @@
       "io": { "in": "none", "out": "audio" },
       "guide": [
         "WATCH RUN. It is always on.",
-        "WATCH LEAP: the seconds TAI is ahead.",
+        "WATCH LEAP: how far atomic time leads.",
         "WATCH TAI count."
       ]
     },
@@ -31,8 +31,9 @@
       "guide": [
         "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
         "PICK the zone on the OFFSET screen.",
-        "TURN your speakers down. LTC is loud.",
-        "PUSH LISTEN twice to hear the code.",
+        "TURN speakers down: timecode is a loud buzz.",
+        "PUSH LISTEN once: a warning shows.",
+        "PUSH LISTEN again to hear the code.",
         "WATCH the big frame digits count."
       ]
     },
@@ -50,8 +51,9 @@
       "guide": [
         "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
         "PICK the zone on the OFFSET screen.",
-        "TURN your speakers down. LTC is loud.",
-        "PUSH LISTEN twice to hear the code.",
+        "TURN speakers down: timecode is a loud buzz.",
+        "PUSH LISTEN once: a warning shows.",
+        "PUSH LISTEN again to hear the code.",
         "WATCH the big frame digits count."
       ]
     },
@@ -69,8 +71,9 @@
       "guide": [
         "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
         "PICK the zone on the OFFSET screen.",
-        "TURN your speakers down. LTC is loud.",
-        "PUSH LISTEN twice to hear the code.",
+        "TURN speakers down: timecode is a loud buzz.",
+        "PUSH LISTEN once: a warning shows.",
+        "PUSH LISTEN again to hear the code.",
         "WATCH the big frame digits count."
       ]
     },
@@ -88,8 +91,9 @@
       "guide": [
         "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
         "PICK the zone on the OFFSET screen.",
-        "TURN your speakers down. LTC is loud.",
-        "PUSH LISTEN twice to hear the code.",
+        "TURN speakers down: timecode is a loud buzz.",
+        "PUSH LISTEN once: a warning shows.",
+        "PUSH LISTEN again to hear the code.",
         "WATCH the big frame digits count."
       ]
     },
@@ -107,8 +111,9 @@
       "guide": [
         "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
         "PICK the zone on the OFFSET screen.",
-        "TURN your speakers down. LTC is loud.",
-        "PUSH LISTEN twice to hear the code.",
+        "TURN speakers down: timecode is a loud buzz.",
+        "PUSH LISTEN once: a warning shows.",
+        "PUSH LISTEN again to hear the code.",
         "WATCH the big frame digits count."
       ]
     },
@@ -126,8 +131,9 @@
       "guide": [
         "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
         "PICK the zone on the OFFSET screen.",
-        "TURN your speakers down. LTC is loud.",
-        "PUSH LISTEN twice to hear the code.",
+        "TURN speakers down: timecode is a loud buzz.",
+        "PUSH LISTEN once: a warning shows.",
+        "PUSH LISTEN again to hear the code.",
         "WATCH the big frame digits count."
       ]
     },
@@ -146,14 +152,15 @@
         "WATCH RUN at UTC. It is always on.",
         "PUSH RUN at COMPUTER TIME or OFFSET.",
         "PICK the zone on the OFFSET screen.",
-        "TURN your speakers down. LTC is loud.",
-        "PUSH LISTEN twice to hear the code.",
+        "TURN speakers down: timecode is a loud buzz.",
+        "PUSH LISTEN once: a warning shows.",
+        "PUSH LISTEN again to hear the code.",
         "WATCH the big frame digits count."
       ]
     },
     {
       "model": "M752G",
-      "name": "Timecode Generator, SKOTEL",
+      "name": "Timecode Generator, Thumbwheel",
       "foot": "TIME CODE GENERATOR",
       "does": "TIMECODE FROM A START TIME YOU SET",
       "view": "ltc",
@@ -165,9 +172,9 @@
       "guide": [
         "PUSH POWER if the digits are dark.",
         "TURN the wheels to the start time.",
-        "PUSH the red knob to pick LINE.",
+        "TURN the red knob to LINE.",
         "PUSH SET TIME to load the wheels.",
-        "PUSH RUN / HOLD until VL lights.",
+        "SET the toggle to RUN.",
         "WATCH the FRAME digits count."
       ]
     },

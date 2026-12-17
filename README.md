@@ -11,7 +11,7 @@
 | **M752G Timecode Generator, 59.94 DF fps** | SMPTE TIMECODE AT 59.94 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752G Timecode Generator, 60 fps** | SMPTE TIMECODE AT 60 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752G Timecode Generator, 100 fps** | SMPTE TIMECODE AT 100 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, SKOTEL** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, Thumbwheel** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752R Timecode Reader** | READS AND COMPARES TWO TIMECODES | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
@@ -39,7 +39,7 @@ Seven rates (TC24 TC25 TC29 TC30 TC59 TC60 TC100) × three references (UTC, comp
 <img src="docs/front-m752g-smpte-ltc-gen-59-94-df.png" alt="The front of the M752G Timecode Generator, 59.94 DF fps" height="420">
 <img src="docs/front-m752g-smpte-ltc-gen-60-fps.png" alt="The front of the M752G Timecode Generator, 60 fps" height="420">
 <img src="docs/front-m752g-smpte-ltc-gen-100-fps.png" alt="The front of the M752G Timecode Generator, 100 fps" height="420">
-<img src="docs/front-m752g-time-code-generator.png" alt="The front of the M752G Timecode Generator, SKOTEL" height="420">
+<img src="docs/front-m752g-time-code-generator.png" alt="The front of the M752G Timecode Generator, Thumbwheel" height="420">
 <img src="docs/front-m752r.png" alt="The front of the M752R Timecode Reader" height="420">
 <!-- /made:front -->
 
@@ -65,33 +65,35 @@ Open the XTM at [#ltc](https://xtm.wbsps.ca/#ltc). The [Ward-Beck Audio Tap](htt
 **M752G Timecode Generator, TAI**
 
 1. WATCH RUN. It is always on.
-2. WATCH LEAP: the seconds TAI is ahead.
+2. WATCH LEAP: how far atomic time leads.
 3. WATCH TAI count.
 
 **M752G Timecode Generator, 24 fps, M752G Timecode Generator, 25 fps, M752G Timecode Generator, 29.97 DF fps, M752G Timecode Generator, 30 fps, M752G Timecode Generator, 59.94 DF fps and M752G Timecode Generator, 60 fps**
 
 1. PUSH RUN at UTC, COMPUTER TIME or OFFSET.
 2. PICK the zone on the OFFSET screen.
-3. TURN your speakers down. LTC is loud.
-4. PUSH LISTEN twice to hear the code.
-5. WATCH the big frame digits count.
+3. TURN speakers down: timecode is a loud buzz.
+4. PUSH LISTEN once: a warning shows.
+5. PUSH LISTEN again to hear the code.
+6. WATCH the big frame digits count.
 
 **M752G Timecode Generator, 100 fps**
 
 1. WATCH RUN at UTC. It is always on.
 2. PUSH RUN at COMPUTER TIME or OFFSET.
 3. PICK the zone on the OFFSET screen.
-4. TURN your speakers down. LTC is loud.
-5. PUSH LISTEN twice to hear the code.
-6. WATCH the big frame digits count.
+4. TURN speakers down: timecode is a loud buzz.
+5. PUSH LISTEN once: a warning shows.
+6. PUSH LISTEN again to hear the code.
+7. WATCH the big frame digits count.
 
-**M752G Timecode Generator, SKOTEL**
+**M752G Timecode Generator, Thumbwheel**
 
 1. PUSH POWER if the digits are dark.
 2. TURN the wheels to the start time.
-3. PUSH the red knob to pick LINE.
+3. TURN the red knob to LINE.
 4. PUSH SET TIME to load the wheels.
-5. PUSH RUN / HOLD until VL lights.
+5. SET the toggle to RUN.
 6. WATCH the FRAME digits count.
 
 **M752R Timecode Reader**
