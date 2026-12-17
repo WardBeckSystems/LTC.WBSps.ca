@@ -21,7 +21,7 @@ generator, the catalogue family. Before 2026-12-17 the faces were TCGMXL, TCG24 
 | Module | At its foot | What it does |
 |---|---|---|
 | **M752G** | GEN TAI | The MXL clock: TAI at 100 fps (always runs, sent as LTC on its own AES67 transmitter, .182) and LEAP (TAI − UTC, 37 s). |
-| **M752G** × 7 | GEN 24 FPS … GEN 100 FPS | One rate each. Three generators: UTC (green), COMPUTER TIME (blue), OFFSET (yellow). Each has LISTEN and RUN. The big screen shows the two frame digits of the running generator. |
+| **M752G** × 7 | GEN 24 FPS … GEN 100 FPS (GEN 29.97 DF and GEN 59.94 DF: drop frame) | One rate each. Three generators: UTC (green), COMPUTER TIME (blue), OFFSET (yellow). Each has LISTEN and RUN. The big screen shows the two frame digits of the running generator. |
 | **M752G**, the SKOTEL | TIME CODE GENERATOR | Starts from a time that you set. Four banks of red digits, thumbwheels, SET TIME, RUN / HOLD, MODE, TIME / DATE / ST309, POWER. While on, it writes `wbs-ltc-skotel`. |
 | **M752R** | TIMECODE READER | Two receivers, their timecodes and lamps, OFFSET 2 − 1, RATE, USER BITS, BITS, the AUDIO scope (hold the model number), POP OUT (`/tcr`) and TCRC (`/tcrc`). |
 

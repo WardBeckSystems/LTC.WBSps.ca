@@ -2,49 +2,49 @@
   "view": "ltc",
   "modules": [
     {
-      "model": "TCGMXL",
+      "model": "M752G",
       "keys": 1,
       "lit": [],
       "dm": []
     },
     {
-      "model": "TCG24",
+      "model": "M752G",
       "keys": 7,
       "lit": [],
       "dm": []
     },
     {
-      "model": "TCG25",
+      "model": "M752G",
       "keys": 7,
       "lit": [],
       "dm": []
     },
     {
-      "model": "TCG29",
+      "model": "M752G",
       "keys": 7,
       "lit": [],
       "dm": []
     },
     {
-      "model": "TCG30",
+      "model": "M752G",
       "keys": 7,
       "lit": [],
       "dm": []
     },
     {
-      "model": "TCG59",
+      "model": "M752G",
       "keys": 7,
       "lit": [],
       "dm": []
     },
     {
-      "model": "TCG60",
+      "model": "M752G",
       "keys": 7,
       "lit": [],
       "dm": []
     },
     {
-      "model": "TCG-80",
+      "model": "M752G",
       "keys": 14,
       "lit": [
         13
@@ -52,7 +52,7 @@
       "dm": []
     },
     {
-      "model": "TCG100",
+      "model": "M752G",
       "keys": 7,
       "lit": [
         1
@@ -60,7 +60,7 @@
       "dm": []
     },
     {
-      "model": "TC-R",
+      "model": "M752R",
       "keys": 5,
       "lit": [],
       "dm": []

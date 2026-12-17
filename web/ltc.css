@@ -69,7 +69,9 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .tcrc-page .tcrc-rms { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #12a84e 0 75%, #d99b00 75% 90%, #d41e08 90%); }
 .tcrc-page .tcrc-pk { position: absolute; top: 0; bottom: 0; width: 3px; left: 0; background: #e6eaee; }
 .tcrc-page .tcrc-scale { display: flex; justify-content: space-between; width: 100%; font: 700 1.1vh/1 ui-monospace, monospace; color: #7c8a80; }
-.tcr-mod .tcr-pop + .tcr-pop { margin-top: 4px; }
+/* POP OUT and TCRC side by side: one over the other, the module had no room and cut their lettering */
+.tcr-mod .tcr-pops { flex-direction: row; justify-content: center; flex-shrink: 0; }
+.tcr-mod .tcr-pop { flex: 0 0 auto; width: calc(50% - 2px); min-height: 14px; padding-inline: 0; }
 
 /* LISTEN (index.ts): the generator in this browser to the speakers, a yellow lamp key; armed it blinks and the
    warning shows beside it */
