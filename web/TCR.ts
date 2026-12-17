@@ -119,7 +119,7 @@ export function tcrHtml(): string {
       <div class="tcr-level" title="level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcr-rms" data-tcr-rms></i><i class="tcr-pk" data-tcr-pk></i></div>
       <div class="tcr-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></div>` : ''}
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">BITS</div>${bitsSvg()}</div>
-    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="M752R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button>
+    <div class="wbs-mod-grp tcr-grp tcr-pops"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="M752R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button>
       <button type="button" class="wbs-key tcr-pop" data-tcr-pop="tcrc" title="TCRC, the compare, in its own window: both timecodes, the difference between them, their levels (the address /tcrc)">TCRC</button></div>
     <div class="wbs-mod-does">Timecode Reader</div>
   </section>`;

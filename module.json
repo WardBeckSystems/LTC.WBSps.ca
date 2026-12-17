@@ -13,7 +13,7 @@
       "io": { "in": "none", "out": "audio" },
       "guide": [
         "WATCH RUN. It is always on.",
-        "READ LEAP: the seconds TAI is ahead.",
+        "WATCH LEAP: the seconds TAI is ahead.",
         "WATCH TAI count."
       ]
     },
@@ -58,7 +58,7 @@
     {
       "model": "M752G",
       "name": "Timecode Generator, 29.97 DF fps",
-      "foot": "SMPTE LTC / GEN 29.97 DF FPS",
+      "foot": "SMPTE LTC / GEN 29.97 DF",
       "does": "SMPTE TIMECODE AT 29.97 DF FPS, THREE CLOCKS",
       "view": "ltc",
       "archive": null,
@@ -96,7 +96,7 @@
     {
       "model": "M752G",
       "name": "Timecode Generator, 59.94 DF fps",
-      "foot": "SMPTE LTC / GEN 59.94 DF FPS",
+      "foot": "SMPTE LTC / GEN 59.94 DF",
       "does": "SMPTE TIMECODE AT 59.94 DF FPS, THREE CLOCKS",
       "view": "ltc",
       "archive": null,
@@ -165,7 +165,7 @@
       "guide": [
         "PUSH POWER if the digits are dark.",
         "TURN the wheels to the start time.",
-        "PUSH the MODE knob to pick LINE.",
+        "PUSH the red knob to pick LINE.",
         "PUSH SET TIME to load the wheels.",
         "PUSH RUN / HOLD until VL lights.",
         "WATCH the FRAME digits count."
@@ -185,7 +185,7 @@
         "PICK the timecode at RECEIVER.",
         "WATCH LOCK light. RATE shows the rate.",
         "PICK another timecode at RECEIVER 2.",
-        "READ OFFSET 2 - 1: the difference.",
+        "WATCH OFFSET 2 - 1: the difference.",
         "PUSH POP OUT for a big screen.",
         "WATCH TIMECODE count in green."
       ]

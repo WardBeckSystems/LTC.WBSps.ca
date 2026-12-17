@@ -101,7 +101,7 @@ function moduleHtml(r: Rate): string {
          UTC first, then COMPUTER TIME, then OFFSET, in its colour; the three under it RUN keys -->
     <div class="ltc-big" data-ltc-big="${r.key}"><span class="dm-name ltc-div" data-ltc-div="FF" title="FF"></span></div>
     ${REFS.map((ref) => genHtml(r, ref)).join('')}
-    <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name} FPS</div>
+    <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name}${r.drop ? '' : ' FPS'}</div>
   </section>`;
 }
 
