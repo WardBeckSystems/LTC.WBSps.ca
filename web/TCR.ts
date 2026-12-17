@@ -5,7 +5,7 @@
  * Why: the user asked for it (user, 2026-12-06: "a time code reader and decoder … an audio receiver that has a list
  * of started LTC and a few audio inputs … listen to LTC and decode and decipher the bits that make it work").
  * Why a separate file: TC-R is one module, apart from the TCG modules (index.ts). index.ts calls `tcrHtml`,
- * `paintTcr`, `runTcr` and `toggleTcrDeep`.
+ * `paintTcr`, `runTcr` and `tcrExtra`.
  *
  *   RECEIVER   A red pick: the started LTC generators first, then each other flow.
  *   timecode   What it reads, on green dot matrix. Lamps: LOCK (a word in the last ¼ s), DF, CF (colour frame),
@@ -18,8 +18,7 @@
  *   POP OUT    The reader alone in its own window, one big dot-matrix screen that scales (/tcr, tcr-page.ts).
  *   AUDIO      What it hears (user, 2026-12-06: "an audio vu meter as well displaying the raw audio data pcm"): the
  *              level, an RMS bar and a peak tick on −60 … 0 dBFS, above a scope of the last 480 samples (10 ms at
- *              48 kHz: the biphase square wave). Only in the circuit weeds: hold TC-R (the model number) to show it,
- *              hold again to hide it (user, 2026-12-06: "this is not really needed … if the user touches the TCR and
+ *              48 kHz: the biphase square wave). Only on its circuit board: hold TC-R (the model number) to open it (user, 2026-12-06: "this is not really needed … if the user touches the TCR and
  *              goes deep into the circuit weeds").
  *   BITS       The 80 bits of the last word, five rows of 16, bit 0 top left: lit = 1. The sync word (the last row)
  *              is amber.
@@ -27,6 +26,7 @@
  */
 
 import { racks } from '../../src/audio/engine/racks';
+import type { Extra } from '../../src/modules/board-parts';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
 import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecOf, readerOf, compareText, type Rate } from './ltc';
 
@@ -93,19 +93,34 @@ function paintBits(svg: Element | null, bits: string): void {
  * the same are good.
  */
 const anchors: ({ rate: Rate; sec: number; at: number } | null)[] = [null, null];
-/** True while the circuit weeds show (the AUDIO scope and level; hold the model number). */
-let deep = false;
-/** Tells if the circuit weeds show. Why: other files can draw for the same state. */
-export const tcrDeep = () => deep;
-/** Shows or hides the circuit weeds. Why: index.ts calls it when the user holds the model number. */
-export function toggleTcrDeep(): void { deep = !deep; }
+/** The raw audio on the circuit board of TC-R (hold the model number): what receiver 1 hears. */
+export const tcrExtra = (): Extra => ({
+  parts: () => ({ circuit: `<div class="tcr-mod tcr-weeds"><div class="ir-deep-graph"><b>AUDIO</b><em>THE LAST 480 SAMPLES</em></div>
+      <svg class="tcr-scope" viewBox="0 0 480 100" preserveAspectRatio="none" role="img" aria-label="the raw PCM: the last 480 samples"><line x1="0" y1="50" x2="480" y2="50" class="axis"/><polyline data-tcr-scope points=""/></svg>
+      <div class="tcr-level" title="level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcr-rms" data-tcr-rms></i><i class="tcr-pk" data-tcr-pk></i></div>
+      <div class="tcr-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></div>` }),
+  paint: paintAudio,
+});
+/** When the scope was drawn. Why: it changes one time each second (a word is the same as the next). */
+let scopeAt = 0;
+/** Draws the raw audio: the level on −60 … 0 dBFS, and the samples as a trace (full scale = the box). */
+function paintAudio(root: Element): void {
+  const r = ltc.state?.reader;
+  const pos = (db: number | undefined) => `${Math.max(0, Math.min(100, (((db ?? -120) + 60) / 60) * 100)).toFixed(1)}%`;
+  root.querySelector<HTMLElement>('[data-tcr-rms]')?.style.setProperty('width', pos(r?.rms_dbfs));
+  root.querySelector<HTMLElement>('[data-tcr-pk]')?.style.setProperty('left', pos(r?.peak_dbfs));
+  const line = root.querySelector('[data-tcr-scope]'), t = performance.now();
+  if (!line || (t - scopeAt < 1000 && line.getAttribute('points'))) return;
+  scopeAt = t;
+  line.setAttribute('points', (r?.scope ?? []).map((v, i) => `${i},${(50 - v * 48).toFixed(1)}`).join(' '));
+}
 /** The time of the last draw of the bits and the scope. Why: they change only one time each second. */
 let slowAt = 0;
 
 /** Gives the HTML of the TC-R module. Why: index.ts puts it last in the rack. */
 export function tcrHtml(): string {
   return `<section class="wbs-mod ltc-mod tcr-mod" aria-label="TC-R Timecode Reader" title="TC-R: reads SMPTE LTC from any flow and shows the bits of each word">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-tcr-hold data-hold="600" tabindex="0" role="button" title="HOLD: THE CIRCUIT WEEDS (the raw audio)" aria-label="TC-R circuit weeds">TC-R</span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>TC-R</span></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RECEIVER</div>${pick()}</div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">TIMECODE</div>${tcSplitHtml('data-tcr="tc"')}
       <div class="tcr-lamps">${lamp('lock', 'LOCK', 'a word read in the last quarter second')}${lamp('drop', 'DF', 'drop frame (bit 10)')}${lamp('colour', 'CF', 'colour frame (bit 11)')}${lamp('parity', 'PAR', 'an even number of zeros: the phase correction bit right')}</div></div>
@@ -114,10 +129,6 @@ export function tcrHtml(): string {
       <div class="ltc-legend">OFFSET  2 - 1</div><span class="dm-name" data-tcr="off" style="--dm-cols:8" title="receiver 2 less receiver 1, frames at receiver 1's rate"></span><span class="dm-name" data-tcr="offms" style="--dm-cols:9" title="the same in milliseconds"></span></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RATE</div><span class="dm-name" data-tcr="rate" style="--dm-cols:8"></span>
       <div class="ltc-legend">USER BITS</div><span class="dm-name" data-tcr="user" style="--dm-cols:8"></span></div>
-    ${deep ? `<div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">AUDIO</div>
-      <svg class="tcr-scope" viewBox="0 0 480 100" preserveAspectRatio="none" role="img" aria-label="the raw PCM: the last 480 samples"><line x1="0" y1="50" x2="480" y2="50" class="axis"/><polyline data-tcr-scope points=""/></svg>
-      <div class="tcr-level" title="level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcr-rms" data-tcr-rms></i><i class="tcr-pk" data-tcr-pk></i></div>
-      <div class="tcr-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></div>` : ''}
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">BITS</div>${bitsSvg()}</div>
     <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button>
       <button type="button" class="wbs-key tcr-pop" data-tcr-pop="tcrc" title="TCRC, the compare, in its own window: both timecodes, the difference between them, their levels (the address /tcrc)">TCRC</button></div>
@@ -163,15 +174,9 @@ export function paintTcr(root: Element): void {
   setDotName(root.querySelector('[data-tcr="user"]'), r?.user ?? '--------', 8, 'green');
   const lit: Record<string, boolean> = { lock: on, lock2: !!ltc.state?.reader2?.locked, drop: on && !!r?.drop, colour: on && !!r?.colour, parity: on && !!r?.parity_ok };
   root.querySelectorAll<HTMLElement>('[data-tcr-lamp]').forEach((l) => l.classList.toggle('lit', lit[l.dataset.tcrLamp!]));
-  // The audio: the level on −60 … 0 dBFS, and the raw samples as a trace (full scale = the box).
-  const pos = (db: number | undefined) => `${Math.max(0, Math.min(100, (((db ?? -120) + 60) / 60) * 100)).toFixed(1)}%`;
-  root.querySelector<HTMLElement>('[data-tcr-rms]')?.style.setProperty('width', pos(r?.rms_dbfs));
-  root.querySelector<HTMLElement>('[data-tcr-pk]')?.style.setProperty('left', pos(r?.peak_dbfs));
   const t = performance.now();
   if (on && t - slowAt < 1000 && root.querySelector('.tcr-bits')?.hasAttribute('data-bits')) return;
   slowAt = t;
-  const sc = r?.scope ?? [];
-  root.querySelector('[data-tcr-scope]')?.setAttribute('points', sc.map((v, i) => `${i},${(50 - v * 48).toFixed(1)}`).join(' '));
   paintBits(root.querySelector('.tcr-bits'), on ? r?.bits ?? '' : '');
 }
 

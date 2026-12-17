@@ -34,7 +34,8 @@ import { shownFrames, drawWhenShown } from '../../src/modules/visible-loop';
 import { setDotName, dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
 import { racks } from '../../src/audio/engine/racks';
-import { tcrHtml, paintTcr, runTcr, toggleTcrDeep } from './TCR';
+import { tcrHtml, paintTcr, runTcr, tcrExtra } from './TCR';
+import { boardSource } from '../../src/modules/board-parts';
 import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
 import { skotelHtml, paintSkotel, wireSkotel } from './SKOTEL';
@@ -147,14 +148,8 @@ export class LtcView {
       if (rx) void ltc.setReader(rx.value, +(rx.dataset.ltcRx || 0));
     });
     wireSkotel(this.el, () => this.render());
-    // Hold the model number of TC-R: the circuit weeds (its raw audio) show, or hide again.
-    let hold = 0;
-    this.el.addEventListener('pointerdown', (e) => {
-      if (!(e.target as HTMLElement).closest('[data-tcr-hold]')) return;
-      clearTimeout(hold);
-      hold = window.setTimeout(() => { toggleTcrDeep(); this.render(); }, 600);
-    });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) this.el.addEventListener(ev, () => clearTimeout(hold), true);
+    // Hold the model number of TC-R: its circuit board has the raw audio.
+    boardSource({ root: this.el, of: (mod) => (mod.classList.contains('tcr-mod') ? { open: async () => tcrExtra() } : null) });
     this.el.addEventListener('click', (e) => {
       const pop = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tcr-pop]');
       if (pop) { popOutTcr(pop.dataset.tcrPop === 'tcrc'); return; }
