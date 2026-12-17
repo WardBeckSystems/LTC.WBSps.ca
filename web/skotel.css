@@ -55,7 +55,7 @@
   gap: 2px;
 }
 .sk-mod .wbs-mod-top > span:last-child, .sk-mod .wbs-mod-does { color: var(--sk-title); font-family: Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: 0.12em; }
-.sk-mod .wbs-mod-does { text-align: center; font-size: 0.5rem; }
+.sk-mod .wbs-mod-does { text-align: center; font-size: 0.51rem; }
 .sk-mod .sk-badge { display: block; height: 15px; width: auto; max-width: 100%; fill: var(--sk-brand); }
 
 /* HOUR MINUTE SECOND FRAME: a bank each, the digits with their pair of thumbwheels */
