@@ -3,16 +3,16 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M752G Timecode Generator, TAI** | THE MXL CLOCK AS TIMECODE, 100 FPS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, 24 fps** | SMPTE TIMECODE AT 24 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, 25 fps** | SMPTE TIMECODE AT 25 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, 29.97 DF fps** | SMPTE TIMECODE AT 29.97 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, 30 fps** | SMPTE TIMECODE AT 30 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, 59.94 DF fps** | SMPTE TIMECODE AT 59.94 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, 60 fps** | SMPTE TIMECODE AT 60 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, 100 fps** | SMPTE TIMECODE AT 100 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752G Timecode Generator, SKOTEL** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
-| **M752R Timecode Reader** | READS AND COMPARES TWO TIMECODES | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, TAI** | THE MXL CLOCK AS TIMECODE, 100 FPS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 24 fps** | SMPTE TIMECODE AT 24 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 25 fps** | SMPTE TIMECODE AT 25 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 29.97 DF fps** | SMPTE TIMECODE AT 29.97 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 30 fps** | SMPTE TIMECODE AT 30 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 59.94 DF fps** | SMPTE TIMECODE AT 59.94 DF FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 60 fps** | SMPTE TIMECODE AT 60 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, 100 fps** | SMPTE TIMECODE AT 100 FPS, THREE CLOCKS | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752G Timecode Generator, SKOTEL** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
+| **M752R Timecode Reader** | READS AND COMPARES TWO TIMECODES | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 The **M752G** makes SMPTE timecode (LTC), a clock that travels as sound. The **M752R** reads it and compares two of them.
@@ -239,7 +239,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-ltc`](https://github.com/WardBeckSystems/LTC.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-ltc`](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|
@@ -360,7 +360,7 @@ npm install && npx vite
 <!-- /made:reuse -->
 
 - **The timecode itself** (the 80-bit word, the encoder, the decoder) is not in this repository. It is `ltc` in
-  [Ward-Beck-Generators](https://github.com/WardBeckSystems/Ward-Beck-Generators), crate `wbs-generators`: `Ltc::fill`
+  [Ward-Beck-Generators](https://github.com/WardBeckSystems/M452S-Generators.WBSps.ca), crate `wbs-generators`: `Ltc::fill`
   makes the samples and `Decoder::push` reads them. It needs no Tap and no MXL.
 - **The generators and the readers** are here, crate `wbs-ltc`. `plug()` connects them to a Tap host.
 - **An example** that makes a second of timecode and reads it back: [rust/examples/use_it.rs](rust/examples/use_it.rs). In

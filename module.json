@@ -8,7 +8,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-100-tai" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -25,7 +25,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-24-utc" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -44,7 +44,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-25-utc" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -63,7 +63,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-29df-utc" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -82,7 +82,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-30-utc" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -101,7 +101,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-59df-utc" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -120,7 +120,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-60-utc" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -139,7 +139,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-100-utc" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -159,7 +159,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "ltc-skotel" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -178,7 +178,7 @@
       "view": "ltc",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
       "engine": { "plugin": "ltc", "device": "tc-r1" },
       "io": { "in": "audio", "out": "data" },
       "guide": [
