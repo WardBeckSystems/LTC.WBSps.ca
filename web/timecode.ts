@@ -11,7 +11,8 @@
 /**
  * The seven rates as the Tap has them: key, model, frames each second as a ratio, drop frame.
  *
- * Why: the face shows the rack before the Tap answers. The model numbers are TCG24 … TCG100 (user, 2026-12-06:
+ * Why: the face shows the rack before the Tap answers. Each face shows M752G and its rate. `model` is
+ * the older name of the rate, which other views still show (user, 2026-12-06:
  * "TCGXX and TCGMXL").
  */
 export const RATES = [
@@ -35,7 +36,7 @@ const p2 = (n: number) => String(n).padStart(2, '0');
  * Why: at 100 fps the frames are hundredths (user, 2026-12-06: "the : at the end should be a . … .frames").
  */
 export const sepOf = (fps: number, drop: boolean): string => (drop ? ';' : fps >= 100 ? '.' : ':');
-/** Gives "HH:MM:SS:FF" of a reader with the correct mark before the frames. Why: TC-R shows the label that it read. */
+/** Gives "HH:MM:SS:FF" of a reader with the correct mark before the frames. Why: M752R shows the label that it read. */
 export const tcText = (tc: string, fps: number, drop: boolean): string => tc.replace(/[:;.](\d+)$/, `${sepOf(fps, drop)}$1`);
 
 /**
@@ -58,7 +59,7 @@ export function label(r: Rate, daySec: number): string {
 /**
  * Gives the seconds after midnight of a label (for drop frame, without the skipped labels).
  *
- * Why: TC-R and the TCG-80 count on from a label that they read or that the user set.
+ * Why: M752R and the SKOTEL count on from a label that they read or that the user set.
  */
 export function daySecOf(r: Rate, tc: string): number {
   const [h = 0, m = 0, s = 0, f = 0] = tc.split(/[:;.]/).map(Number);

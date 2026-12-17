@@ -1,6 +1,6 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 //! The SKOTEL TCG-80 as a real generator: its counter, set on the thumbwheels of the XTM, written as LTC into a
-//! mono 48 kHz MXL flow `wbs-ltc-skotel` while its POWER is on. Thus TC-R can read it.
+//! mono 48 kHz MXL flow `wbs-ltc-skotel` while its POWER is on. Thus M752R can read it.
 //!
 //! Why: the user asked for it (user, 2026-12-09: "the SKOTEL TCG80 should be in the LTC list here for the receiver to
 //! test it"). Why a separate file: the TCG-80 is one job, apart from the 22 generators (lib.rs, writer.rs). lib.rs
@@ -26,10 +26,10 @@ use wbs_mxl::{engine, MxlFlow};
 
 use crate::{SAMPLE_RATE, SR};
 
-/// The flow id of the TCG-80. Why: TC-R lists it, and the devices show it.
+/// The flow id of the TCG-80. Why: M752R lists it, and the devices show it.
 pub const FLOW: &str = "wbs-ltc-skotel";
-/// The label of the TCG-80 flow. Why: the router and TC-R show it.
-pub const LABEL: &str = "SKOTEL TCG-80";
+/// The label of the TCG-80 flow. Why: the router and M752R show it.
+pub const LABEL: &str = "M752G SKOTEL";
 
 /// The state of the TCG-80. Why: the API writes it and the writer thread reads a copy.
 #[derive(Clone)]
@@ -139,7 +139,7 @@ pub fn start() {
 
 /// Runs the writer of the TCG-80: while POWER is on, it writes the counter as LTC into the flow.
 ///
-/// Why: TC-R must read the TCG-80 as a real generator.
+/// Why: M752R must read the TCG-80 as a real generator.
 fn run() {
     let mut flow: Option<Arc<MxlFlow>> = None;
     let mut gens: Vec<Ltc> = RATES.iter().map(|r| Ltc::new(*r, SAMPLE_RATE)).collect();

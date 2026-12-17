@@ -1,6 +1,6 @@
 # Test: LTC
 
-The timecode generators TC24 … TC100 (each with UTC, COMPUTER TIME and OFFSET) and the TC-R reader.
+The M752G timecode generators (seven rates, each with UTC, COMPUTER TIME and OFFSET) and the M752R reader.
 
 ## Automated test
 
@@ -15,8 +15,8 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Check | What it checks |
 |---|---|
 | Links | Each link in the Markdown and HTML of this repository resolves to a file that git tracks; each `#anchor` is a heading |
-| `cargo test -p wbs-ltc` | The day samples, the AES67 slots and the offset text. The devices list (each generator, the TCG-80, two readers). The TAI generator is last; TC100 UTC always runs. Each parameter reads a value and its body parses. The TCG-80 counter (run and hold) and the dates. |
-| The XTM, headless, on TIMING → LTC | Min. 10 modules: TCGMXL, TCG24, TCG25, TCG29, TCG30, TCG59, TCG60, TCG100, TC-R. No part out of a module, no script error. |
+| `cargo test -p wbs-ltc` | The day samples, the AES67 slots and the offset text. The devices list (each generator, the SKOTEL, two readers). The TAI generator is last; TC100 UTC always runs. Each parameter reads a value and its body parses. The SKOTEL counter (run and hold) and the dates. |
+| The XTM, headless, on TIMING → LTC | Min. 10 modules: the M752G of the MXL clock, of seven rates and the SKOTEL, then the M752R. No part out of a module, no script error. |
 | `GET /api/ltc` (only when the Tap answers on :8467) | 200 JSON with the keys `running`, `rates`, `reader`, `offsets` |
 
 Exit 0: each part passed or was skipped. A failure gives the reason below the summary table. The screenshot is in the
@@ -26,15 +26,15 @@ scratch folder.
 
 Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
-1. Open TIMING → LTC. Push RUN on TC25 UTC. Make sure that the key comes on and the green timecode counts, with
+1. Open TIMING → LTC. On the M752G with GEN 25 FPS at its foot, push RUN at UTC. Make sure that the key comes on and the green timecode counts, with
    frame 00 on the second. The lamp is lit while NTP is synchronized.
 2. Push RUN on COMPUTER TIME (blue) and OFFSET (yellow). Pick a zone on the red screen of OFFSET. Make sure that the
    hours change.
-3. On TC-R, pick the running generator as RECEIVER. Make sure that LOCK comes on, the timecode is the same and RATE
+3. On the M752R, pick the running generator as RECEIVER. Make sure that LOCK comes on, the timecode is the same and RATE
    shows 25. BITS shows the word, with the sync word in amber.
-4. Hold TC-R: the AUDIO scope of the biphase signal shows. Hold again: it goes. Push POP OUT: the reader shows alone in
+4. Hold the model number M752R: the AUDIO scope of the biphase signal shows. Hold again: it goes. Push POP OUT: the reader shows alone in
    its own window.
-5. On the TCG-80, set the start with the thumbwheels. Push SET TIME, then RUN / HOLD.
+5. On the SKOTEL, set the start with the thumbwheels. Push SET TIME, then RUN / HOLD.
 6. Turn the speakers down. Push LISTEN on a generator: the warning blinks. Push again within 6 s: the LTC plays. Push
    again: it stops.
 

@@ -1,0 +1,194 @@
+{
+  "modules": [
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, TAI",
+      "foot": "SMPTE LTC / GEN TAI",
+      "does": "THE MXL CLOCK AS TIMECODE, 100 FPS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-100-tai" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "WATCH RUN. It is always on.",
+        "READ LEAP: the seconds TAI is ahead.",
+        "WATCH TAI count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, 24 fps",
+      "foot": "SMPTE LTC / GEN 24 FPS",
+      "does": "SMPTE TIMECODE AT 24 FPS, THREE CLOCKS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-24-utc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
+        "PICK the zone on the OFFSET screen.",
+        "TURN your speakers down. LTC is loud.",
+        "PUSH LISTEN twice to hear the code.",
+        "WATCH the big frame digits count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, 25 fps",
+      "foot": "SMPTE LTC / GEN 25 FPS",
+      "does": "SMPTE TIMECODE AT 25 FPS, THREE CLOCKS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-25-utc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
+        "PICK the zone on the OFFSET screen.",
+        "TURN your speakers down. LTC is loud.",
+        "PUSH LISTEN twice to hear the code.",
+        "WATCH the big frame digits count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, 29.97 DF fps",
+      "foot": "SMPTE LTC / GEN 29.97 DF FPS",
+      "does": "SMPTE TIMECODE AT 29.97 DF FPS, THREE CLOCKS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-29df-utc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
+        "PICK the zone on the OFFSET screen.",
+        "TURN your speakers down. LTC is loud.",
+        "PUSH LISTEN twice to hear the code.",
+        "WATCH the big frame digits count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, 30 fps",
+      "foot": "SMPTE LTC / GEN 30 FPS",
+      "does": "SMPTE TIMECODE AT 30 FPS, THREE CLOCKS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-30-utc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
+        "PICK the zone on the OFFSET screen.",
+        "TURN your speakers down. LTC is loud.",
+        "PUSH LISTEN twice to hear the code.",
+        "WATCH the big frame digits count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, 59.94 DF fps",
+      "foot": "SMPTE LTC / GEN 59.94 DF FPS",
+      "does": "SMPTE TIMECODE AT 59.94 DF FPS, THREE CLOCKS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-59df-utc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
+        "PICK the zone on the OFFSET screen.",
+        "TURN your speakers down. LTC is loud.",
+        "PUSH LISTEN twice to hear the code.",
+        "WATCH the big frame digits count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, 60 fps",
+      "foot": "SMPTE LTC / GEN 60 FPS",
+      "does": "SMPTE TIMECODE AT 60 FPS, THREE CLOCKS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-60-utc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH RUN at UTC, COMPUTER TIME or OFFSET.",
+        "PICK the zone on the OFFSET screen.",
+        "TURN your speakers down. LTC is loud.",
+        "PUSH LISTEN twice to hear the code.",
+        "WATCH the big frame digits count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, 100 fps",
+      "foot": "SMPTE LTC / GEN 100 FPS",
+      "does": "SMPTE TIMECODE AT 100 FPS, THREE CLOCKS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-100-utc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "WATCH RUN at UTC. It is always on.",
+        "PUSH RUN at COMPUTER TIME or OFFSET.",
+        "PICK the zone on the OFFSET screen.",
+        "TURN your speakers down. LTC is loud.",
+        "PUSH LISTEN twice to hear the code.",
+        "WATCH the big frame digits count."
+      ]
+    },
+    {
+      "model": "M752G",
+      "name": "Timecode Generator, SKOTEL",
+      "foot": "TIME CODE GENERATOR",
+      "does": "TIMECODE FROM A START TIME YOU SET",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-skotel" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH POWER if the digits are dark.",
+        "TURN the wheels to the start time.",
+        "PUSH the MODE knob to pick LINE.",
+        "PUSH SET TIME to load the wheels.",
+        "PUSH RUN / HOLD until VL lights.",
+        "WATCH the FRAME digits count."
+      ]
+    },
+    {
+      "model": "M752R",
+      "name": "Timecode Reader",
+      "does": "READS AND COMPARES TWO TIMECODES",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "tc-r1" },
+      "io": { "in": "audio", "out": "data" },
+      "guide": [
+        "PICK the timecode at RECEIVER.",
+        "WATCH LOCK light. RATE shows the rate.",
+        "PICK another timecode at RECEIVER 2.",
+        "READ OFFSET 2 - 1: the difference.",
+        "PUSH POP OUT for a big screen.",
+        "WATCH TIMECODE count in green."
+      ]
+    }
+  ]
+}

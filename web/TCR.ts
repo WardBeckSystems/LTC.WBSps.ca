@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * TC-R, the timecode reader: any flow in, the timecode and the bits of each word out.
+ * M752R (TC-R), the timecode reader: any flow in, the timecode and the bits of each word out.
  *
  * Why: the user asked for it (user, 2026-12-06: "a time code reader and decoder … an audio receiver that has a list
  * of started LTC and a few audio inputs … listen to LTC and decode and decipher the bits that make it work").
@@ -55,8 +55,8 @@ export function pick(i = 0): string {
   const lost = cur && !flows.some((f) => f.id === cur) ? opt(cur, r?.label || cur) : '';
   // A Tap from before TC-R answers /api/ltc without a reader. It cannot receive (install the new Tap).
   const old = ltc.online && !r;
-  const off = !ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it reads the timecode"' : old ? ' disabled title="This Ward-Beck Audio Tap has no TC-R: install the new one (linux/install.sh)"' : '';
-  return `<select class="ltc-rx" data-ltc-rx="${i}" aria-label="TC-R receiver ${i + 1}"${off}>
+  const off = !ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it reads the timecode"' : old ? ' disabled title="This Ward-Beck Audio Tap has no M752R: install the new one (linux/install.sh)"' : '';
+  return `<select class="ltc-rx" data-ltc-rx="${i}" aria-label="M752R receiver ${i + 1}"${off}>
     ${!ltc.online || old ? `<option value="">${!ltc.online ? 'no TAP' : 'UPDATE TAP'}</option>` : ''}${lost}${ltcs ? `<optgroup label="LTC (started)">${ltcs}</optgroup>` : ''}${rest ? `<optgroup label="AUDIO">${rest}</optgroup>` : ''}</select>`;
 }
 
@@ -104,8 +104,8 @@ let slowAt = 0;
 
 /** Gives the HTML of the TC-R module. Why: index.ts puts it last in the rack. */
 export function tcrHtml(): string {
-  return `<section class="wbs-mod ltc-mod tcr-mod" aria-label="TC-R Timecode Reader" title="TC-R: reads SMPTE LTC from any flow and shows the bits of each word">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-tcr-hold data-hold="600" tabindex="0" role="button" title="HOLD: THE CIRCUIT WEEDS (the raw audio)" aria-label="TC-R circuit weeds">TC-R</span></div>
+  return `<section class="wbs-mod ltc-mod tcr-mod" aria-label="M752R Timecode Reader" title="M752R: reads SMPTE LTC from any flow and shows the bits of each word">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-tcr-hold data-hold="600" tabindex="0" role="button" title="HOLD: THE CIRCUIT WEEDS (the raw audio)" aria-label="M752R circuit weeds">M752R</span></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RECEIVER</div>${pick()}</div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">TIMECODE</div>${tcSplitHtml('data-tcr="tc"')}
       <div class="tcr-lamps">${lamp('lock', 'LOCK', 'a word read in the last quarter second')}${lamp('drop', 'DF', 'drop frame (bit 10)')}${lamp('colour', 'CF', 'colour frame (bit 11)')}${lamp('parity', 'PAR', 'an even number of zeros: the phase correction bit right')}</div></div>
@@ -119,7 +119,7 @@ export function tcrHtml(): string {
       <div class="tcr-level" title="level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcr-rms" data-tcr-rms></i><i class="tcr-pk" data-tcr-pk></i></div>
       <div class="tcr-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></div>` : ''}
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">BITS</div>${bitsSvg()}</div>
-    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button>
+    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="M752R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button>
       <button type="button" class="wbs-key tcr-pop" data-tcr-pop="tcrc" title="TCRC, the compare, in its own window: both timecodes, the difference between them, their levels (the address /tcrc)">TCRC</button></div>
     <div class="wbs-mod-does">Timecode Reader</div>
   </section>`;

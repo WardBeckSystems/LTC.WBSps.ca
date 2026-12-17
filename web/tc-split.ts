@@ -9,7 +9,7 @@
 
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
 
-/** Gives the markup of a split screen, with `attr` on its outer span. Why: MXL and TC-R put timecodes in it. */
+/** Gives the markup of a split screen, with `attr` on its outer span. Why: MXL and M752R put timecodes in it. */
 export const tcSplitHtml = (attr: string) =>
   `<span class="ltc-split" ${attr}><span class="dm-name ltc-split-hms" style="--dm-cols:9"></span><span class="dm-name ltc-split-ff" style="--dm-cols:2"></span></span>`;
 /**
