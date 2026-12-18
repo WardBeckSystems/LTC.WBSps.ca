@@ -196,6 +196,24 @@
         "PUSH POP OUT for a big screen.",
         "WATCH TIMECODE count in green."
       ]
+    },
+    {
+      "model": "M752D",
+      "name": "Clock Distribution Driver",
+      "does": "SENDS LTC OUT, WATCHES SIXTEEN RETURNS",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "cdd-1" },
+      "io": { "in": "audio", "out": "audio" },
+      "guide": [
+        "PUSH DRIVE: its LTC goes out.",
+        "PUSH a FAILURE lamp to pick a line.",
+        "PICK what comes back at RETURN.",
+        "WATCH the lamp: green ok, red a fault.",
+        "PUSH ALARM OFF to quiet the alarm."
+      ]
     }
   ]
 }

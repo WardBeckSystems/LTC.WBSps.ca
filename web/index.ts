@@ -23,6 +23,8 @@
  *
  *   M752R          The reader: any flow in, the timecode and the bits of each word out (TCR.ts).
  *
+ *   M752D          Rack 2: the clock distribution driver, DRIVE 1 and DRIVE 2 (LEITCH theme: CDD-5400; CDD.ts).
+ *
  *   SKOTEL         Between 60 and 100 fps (user, 2026-12-08), the SKOTEL TCG-80: four banks of red digits, thumbwheels to
  *                  set the start, SET TIME, RUN / HOLD (SKOTEL.ts).
  *
@@ -41,6 +43,7 @@ import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
 import { skotelHtml, paintSkotel, wireSkotel } from './SKOTEL';
 import { speaker } from './ltc-speaker';
+import { cddRackHtml, paintCdd, wireCdd } from './CDD';
 
 /**
  * LISTEN: the generator whose warning shows now ('<key>:<ref>', or '').
@@ -153,6 +156,7 @@ export class LtcView {
       if (rx) void ltc.setReader(rx.value, +(rx.dataset.ltcRx || 0));
     });
     wireSkotel(this.el, () => this.render());
+    wireCdd(this.el, () => this.render());
     // Hold the model number of TC-R: its circuit board has the raw audio.
     boardSource({ root: this.el, of: (mod) => (mod.classList.contains('tcr-mod') ? { open: async () => tcrExtra() } : null) });
     this.el.addEventListener('click', (e) => {
@@ -189,7 +193,7 @@ export class LtcView {
   private render(): void {
     this.stamp = -1;
     // Only the modules that changed are drawn again (src/modules/rack-patch.ts).
-    patchRack(this.el, `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map((r) => (r.key === '100' ? skotelHtml() : '') + moduleHtml(r)).join('')}${tcrHtml()}</div>`);
+    patchRack(this.el, `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map((r) => (r.key === '100' ? skotelHtml() : '') + moduleHtml(r)).join('')}${tcrHtml()}${cddRackHtml()}</div>`);
     // Draw the frames of each TCG now, dark, so that no screen waits for its first frame.
     for (const r of RATES) this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`).forEach((el) => showFrame(el, r, '', 'green'));
     this.paint();
@@ -203,6 +207,7 @@ export class LtcView {
     runTcr(this.el);
     paintMxl(this.el);
     paintSkotel(this.el);
+    paintCdd(this.el);
     // The warning on the armed generator: big yellow, blinking (as the dot alarm), LOUD then AGAIN.
     const blink = Math.floor(performance.now() / 400) % 2 === 0;
     this.el.querySelectorAll<HTMLElement>('[data-ltc-warn]').forEach((w) => {

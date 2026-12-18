@@ -13,6 +13,7 @@
  * './ltc' only.
  */
 
+import { cddShape } from './CDD';
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { tapBase } from '../../src/core/tap-base';
 
@@ -102,9 +103,9 @@ class Ltc {
     this.busy = true;
     try {
       const d = (await (await fetch(`${DAEMON}/api/ltc`, { cache: 'no-store' })).json()) as LtcState;
-      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), d.ntp, this.online, d.reader?.source, d.reader?.label, d.reader2?.source, d.reader2?.label]);
+      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), d.ntp, this.online, d.reader?.source, d.reader?.label, d.reader2?.source, d.reader2?.label, cddShape(d)]);
       this.stamp++;
-      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), this.state.ntp, true, this.state.reader?.source, this.state.reader?.label, this.state.reader2?.source, this.state.reader2?.label]) : '';
+      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), this.state.ntp, true, this.state.reader?.source, this.state.reader?.label, this.state.reader2?.source, this.state.reader2?.label, cddShape(this.state)]) : '';
       this.state = d;
       this.online = true;
       if (shape !== was) this.emit();

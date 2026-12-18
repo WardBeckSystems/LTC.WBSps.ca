@@ -83,3 +83,21 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .ltc-mod .ltc-listen:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
 .ltc-mod .ltc-warn { display: none; width: 52px; max-width: none; }
 .ltc-mod .ltc-warn.on { display: block; }
+/* M752D, the clock distribution driver (CDD.ts): DRIVE / ALARM OFF / PWR, sixteen FAILURE lamps, the picked line */
+.cdd-mod .cdd-head { display: flex; justify-content: space-around; align-items: flex-end; }
+.cdd-mod .cdd-key { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cdd-mod .cdd-key b, .cdd-mod .cdd-line b { font: 800 0.5rem/1 ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); }
+.cdd-mod .cdd-drive, .cdd-mod .cdd-alarm-off { width: 24px; height: 24px; padding: 0; cursor: pointer; }
+.cdd-mod .cdd-drive:disabled, .cdd-mod .cdd-alarm-off:disabled { cursor: default; opacity: 0.6; }
+.cdd-mod .cdd-key .ir-led:not(button) { width: 10px; height: 10px; }
+.cdd-mod .cdd-tc { display: block; width: 100%; }
+.cdd-mod .cdd-lines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 4px; }
+.cdd-mod .cdd-line { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 24px; padding: 3px 0; border: 1px solid transparent; border-radius: 3px; background: none; cursor: pointer; }
+.cdd-mod .cdd-line .ir-led { width: 12px; height: 12px; }
+.cdd-mod .cdd-line.cdd-picked { border-color: var(--wbs-ink, #e6eaee); }
+.cdd-mod .cdd-fault { animation: cdd-blink 0.8s steps(2, start) infinite; }
+@keyframes cdd-blink { to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .cdd-mod .cdd-fault { animation: none; } }
+.cdd-mod .cdd-rx { width: 100%; }
+.cdd-mod .cdd-say, .cdd-mod .cdd-ms { display: block; width: 100%; margin-top: 4px; }
+.cdd-mod .cdd-alarm { display: block; width: 100%; min-height: 0; }
