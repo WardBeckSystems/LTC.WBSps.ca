@@ -26,6 +26,7 @@
 //! - clock.rs: the offset of the local zone and the NTP state.
 //! - store.rs: the settings in ltc.json.
 //! - reader.rs: M752R, the two LTC readers.
+//! - nrc.rs: M752S, the NRC time signal as an MXL flow (wbs_generators::nrc).
 //! - cdd.rs: M752D, the clock distribution driver: two LTC drives, sixteen return lines each, judged (CDD-5400).
 //! - skotel.rs: the SKOTEL TCG-80 generator.
 //! - plugin.rs: the plugin that connects the crate to the Tap host.
@@ -37,6 +38,7 @@
 //!                 {"reader": {"source": "<flow id>", "channel": 0}}  (M752R, the reader: reader.rs)
 
 mod cdd;
+mod nrc;
 mod clock;
 mod plugin;
 mod reader;
@@ -192,6 +194,7 @@ pub fn start() {
     skotel::start();
     reader::start();
     cdd::start();
+    nrc::start();
 }
 
 /// Gives the devices of the LTC rack (GET /api/plugins): each generator (seven rates × UTC / COMPUTER / OFFSET, then
@@ -222,6 +225,7 @@ pub fn devices() -> Vec<wbs_plugin::Device> {
     v.push(skotel::device());
     v.extend((0..reader::N).map(reader::device));
     v.extend(cdd::devices());
+    v.push(nrc::device());
     v
 }
 
@@ -272,6 +276,7 @@ pub fn status() -> Value {
         "compare": reader::compare(),
         "skotel": skotel::status(),
         "cdd": cdd::status(),
+        "nrc": nrc::status(),
     })
 }
 
@@ -292,6 +297,10 @@ pub const ALWAYS_FLOW: &str = "wbs-ltc-100-utc";
 ///
 /// Why: the face and the parameters (plugin.rs) send each change here.
 pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
+    if let Some(k) = d.get("nrc") {
+        nrc::post(k.as_object().ok_or("nrc: {on, minute}")?)?;
+        return Ok(status());
+    }
     if let Some(k) = d.get("cdd") {
         cdd::post(k.as_object().ok_or("cdd: {drive, on | alarm_off | line, source, channel}")?)?;
         return Ok(status());
@@ -368,11 +377,12 @@ mod devices {
             want.extend(super::REFS.iter().map(|rf| format!("ltc-{}-{rf}", r.key)));
         }
         want.push(format!("ltc-{}-tai", super::RATES[super::TAI_RATE].key));
-        want.extend(["ltc-skotel".to_string(), "tc-r1".into(), "tc-r2".into(), "cdd-1".into(), "cdd-2".into()]);
+        want.extend(["ltc-skotel".to_string(), "tc-r1".into(), "tc-r2".into(), "cdd-1".into(), "cdd-2".into(), "ltc-nrc".into()]);
         assert_eq!(d.iter().map(|x| x.id.clone()).collect::<Vec<_>>(), want);
         assert_eq!(d[0].kind, "timecode-generator");
-        assert_eq!(d[d.len() - 3].kind, "timecode-reader");
-        assert_eq!(d.last().unwrap().kind, "timecode-distribution");
+        assert_eq!(d[d.len() - 4].kind, "timecode-reader");
+        assert_eq!(d[d.len() - 2].kind, "timecode-distribution");
+        assert_eq!(d.last().unwrap().kind, "time-signal");
         assert_eq!(d[super::ALWAYS].writes, [super::ALWAYS_FLOW]);
     }
 }
