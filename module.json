@@ -214,6 +214,23 @@
         "WATCH the lamp: green ok, red a fault.",
         "PUSH ALARM OFF to quiet the alarm."
       ]
+    },
+    {
+      "model": "M752S",
+      "name": "NRC Time Signal",
+      "does": "PIPS, TEN SECONDS OF SILENCE, THE TONE ON THE MARK",
+      "view": "ltc",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/M752G-LTC.WBSps.ca", "path": "rust/src", "crate": "wbs-ltc" },
+      "engine": { "plugin": "ltc", "device": "ltc-nrc" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "WATCH TO THE MARK count down.",
+        "PUSH HOUR or MINUTE: where the mark is.",
+        "PUSH ON: its flow goes out.",
+        "PUSH MUTE to quiet this computer."
+      ]
     }
   ]
 }

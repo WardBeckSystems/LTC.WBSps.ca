@@ -14,6 +14,7 @@
 | **M752G Timecode Generator, SKOTEL** | TIMECODE FROM A START TIME YOU SET | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752R Timecode Reader** | READS AND COMPARES TWO TIMECODES | [#ltc](https://xtm.wbsps.ca/#ltc) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src) |
 | **M752D Clock Distribution Driver** | SENDS LTC OUT, WATCHES SIXTEEN RETURNS | [#ltc](https://xtm.wbsps.ca/#ltc) (rack 2) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src/cdd.rs) |
+| **M752S NRC Time Signal** | PIPS, TEN SECONDS OF SILENCE, THE TONE ON THE MARK | [#ltc](https://xtm.wbsps.ca/#ltc) (rack 2) | new | [wbs-ltc](https://github.com/WardBeckSystems/M752G-LTC.WBSps.ca/tree/main/rust/src/nrc.rs), [nrc.rs](https://github.com/WardBeckSystems/Ward-Beck-Generators/blob/main/rust/src/nrc.rs) |
 <!-- /made:top -->
 
 The **M752G** makes SMPTE timecode (LTC), a clock that travels as sound. The **M752R** reads it and compares two of them.

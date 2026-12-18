@@ -101,3 +101,12 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .cdd-mod .cdd-rx { width: 100%; }
 .cdd-mod .cdd-say, .cdd-mod .cdd-ms { display: block; width: 100%; margin-top: 4px; }
 .cdd-mod .cdd-alarm { display: block; width: 100%; min-height: 0; }
+/* M752S, the NRC time signal (NRC.ts): the countdown to the mark, its lamp, ON / HOUR / MINUTE / MUTE */
+.nrc-mod .nrc-count { display: block; width: 100%; }
+.nrc-mod .nrc-lamp-row { display: flex; justify-content: center; margin-top: 8px; }
+.nrc-mod .nrc-lamp { width: 18px; height: 18px; }
+.nrc-mod .nrc-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 6px; justify-items: center; }
+.nrc-mod .nrc-key { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nrc-mod .nrc-key b { font: 800 0.5rem/1 ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); }
+.nrc-mod .nrc-btn { width: 24px; height: 24px; padding: 0; cursor: pointer; }
+.nrc-mod .nrc-btn:disabled { cursor: default; opacity: 0.6; }
