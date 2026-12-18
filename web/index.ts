@@ -28,7 +28,7 @@
  *   M752D          Rack 2: the clock distribution driver, DRIVE 1 and DRIVE 2 (LEITCH theme: CDD-5400; CDD.ts).
  *
  *   SKOTEL         Between 60 and 100 fps (user, 2026-12-08), the SKOTEL TCG-80: four banks of red digits, thumbwheels to
- *                  set the start, SET TIME, RUN / HOLD (SKOTEL.ts).
+ *                  set the start, SET TIME, RUN / HOLD (SKOTEL.ts). Two of them side by side (2026-12-18).
  *
  * The Tap makes the timecode (LTC.WBSps.ca/rust, wbs_generators::ltc). The screen of a running generator counts from
  * the clock of this computer, with the rules of the Tap. Without the Tap, the RUN keys are dim.

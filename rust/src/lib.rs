@@ -222,7 +222,7 @@ pub fn devices() -> Vec<wbs_plugin::Device> {
             }
         })
         .collect();
-    v.push(skotel::device());
+    v.extend((0..skotel::N).map(skotel::device));
     v.extend((0..reader::N).map(reader::device));
     v.extend(cdd::devices());
     v.push(nrc::device());
@@ -274,7 +274,8 @@ pub fn status() -> Value {
         "reader": reader::status(0),
         "reader2": reader::status(1),
         "compare": reader::compare(),
-        "skotel": skotel::status(),
+        "skotel": skotel::status(0),
+        "skotel2": skotel::status(1),
         "cdd": cdd::status(),
         "nrc": nrc::status(),
     })
@@ -290,7 +291,7 @@ pub const ALWAYS_FLOW: &str = "wbs-ltc-100-utc";
 
 /// POST /api/ltc: changes the TCG-80, a reader, a START or an OFFSET, and gives the new status.
 ///
-/// - {"skotel": {...}}: the TCG-80 (skotel.rs).
+/// - {"skotel": {...}} or {"skotel2": {...}}: a TCG-80 (skotel.rs).
 /// - {"reader": {...}} or {"reader2": {...}}: a M752R reader (reader.rs).
 /// - {"key", "ref", "active"}: starts or stops one generator. TC100 UTC and TC100 TAI cannot stop.
 /// - {"key", "offset_s"}: the OFFSET of that rate, from OFFSETS_MIN.
@@ -305,11 +306,15 @@ pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
         cdd::post(k.as_object().ok_or("cdd: {drive, on | alarm_off | line, source, channel}")?)?;
         return Ok(status());
     }
-    if let Some(k) = d.get("skotel") {
-        skotel::post(k.as_object().ok_or("skotel: {power, run, mode, from_s, show, zone_min}")?)?;
-        if !d.contains_key("key") && !d.contains_key("reader") && !d.contains_key("reader2") {
-            return Ok(status());
+    let mut tcg = false;
+    for (u, k) in ["skotel", "skotel2"].iter().enumerate() {
+        if let Some(v) = d.get(*k) {
+            skotel::post(u, v.as_object().ok_or(format!("{k}: {{power, run, mode, from_s, show, zone_min}}"))?)?;
+            tcg = true;
         }
+    }
+    if tcg && !d.contains_key("key") && !d.contains_key("reader") && !d.contains_key("reader2") {
+        return Ok(status());
     }
     for (i, k) in ["reader", "reader2"].iter().enumerate() {
         if let Some(r) = d.get(*k) {
@@ -377,7 +382,7 @@ mod devices {
             want.extend(super::REFS.iter().map(|rf| format!("ltc-{}-{rf}", r.key)));
         }
         want.push(format!("ltc-{}-tai", super::RATES[super::TAI_RATE].key));
-        want.extend(["ltc-skotel".to_string(), "tc-r1".into(), "tc-r2".into(), "cdd-1".into(), "cdd-2".into(), "ltc-nrc".into()]);
+        want.extend(["ltc-skotel".to_string(), "ltc-skotel-2".into(), "tc-r1".into(), "tc-r2".into(), "cdd-1".into(), "cdd-2".into(), "ltc-nrc".into()]);
         assert_eq!(d.iter().map(|x| x.id.clone()).collect::<Vec<_>>(), want);
         assert_eq!(d[0].kind, "timecode-generator");
         assert_eq!(d[d.len() - 4].kind, "timecode-reader");

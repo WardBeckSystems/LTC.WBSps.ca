@@ -68,6 +68,8 @@ export interface LtcState {
   rates: LtcRate[];
   /** The generator of the SKOTEL TCG-80 (rust/src/skotel.rs). */
   skotel?: { flow_id: string; label: string; active: boolean; run: boolean; mode: string; show?: string; user?: string; tc: string };
+  /** The second SKOTEL TCG-80 (user, 2026-12-18). */
+  skotel2?: { flow_id: string; label: string; active: boolean; run: boolean; mode: string; show?: string; user?: string; tc: string };
 }
 
 /** The three references of each rate, in the order of the modules. Why: the face draws one generator for each. */

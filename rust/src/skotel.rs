@@ -15,8 +15,12 @@
 //!           SMPTE ST 309 (YYMMDD, BGF2 set). The date is the date of this computer at `zone_min` (minutes east of
 //!           UTC).
 //!
+//! Two of them (user, 2026-12-18: the photo of two TCG-80 N in one stack, "a second generator"): unit 1 keeps its flow
+//! `wbs-ltc-skotel`, unit 2 writes `wbs-ltc-skotel-2`. Each has its own state, thread and flow.
+//!
 //! POST /api/ltc {"skotel": {"power": true, "run": true, "mode": "line", "from_s": 3600.0, "show": "date", "zone_min": -300}}
-//! GET  /api/ltc → "skotel": {flow_id, label, active, run, mode, show, user, tc}
+//!      (unit 2: "skotel2")
+//! GET  /api/ltc → "skotel" / "skotel2": {flow_id, label, active, run, mode, show, user, tc}
 
 use serde_json::{json, Map, Value};
 use std::sync::{Arc, Mutex};
@@ -26,19 +30,23 @@ use wbs_mxl::{engine, MxlFlow};
 
 use crate::{SAMPLE_RATE, SR};
 
-/// The flow id of the TCG-80. Why: M752R lists it, and the devices show it.
-pub const FLOW: &str = "wbs-ltc-skotel";
-/// The label of the TCG-80 flow. Why: the router and M752R show it.
-pub const LABEL: &str = "M752G SKOTEL";
+/// The number of TCG-80s. Why: two in the rack, as in the user's photo.
+pub const N: usize = 2;
+/// The flow id of each TCG-80. Why: M752R lists them, and the devices show them. Unit 1 keeps the id it always had.
+pub const FLOWS: [&str; N] = ["wbs-ltc-skotel", "wbs-ltc-skotel-2"];
+/// The label of each TCG-80 flow. Why: the router and M752R show it.
+pub const LABELS: [&str; N] = ["M752G SKOTEL", "M752G SKOTEL 2"];
+/// The device id of each TCG-80. Why: GET /api/plugins lists them.
+const IDS: [&str; N] = ["ltc-skotel", "ltc-skotel-2"];
 
 /// The state of the TCG-80. Why: the API writes it and the writer thread reads a copy.
 #[derive(Clone)]
 struct St { power: bool, run: bool, mode: String, show: String, zone_min: i32, /** The counter, in samples of the day, at TAI sample `at`. */ from: u64, at: u64 }
 
-/// Gives the state of the TCG-80 (off, LINE, TIME at the start). Why: one state for the API and the thread.
-fn st() -> &'static Mutex<St> {
-    static S: std::sync::OnceLock<Mutex<St>> = std::sync::OnceLock::new();
-    S.get_or_init(|| Mutex::new(St { power: false, run: false, mode: "line".into(), show: "time".into(), zone_min: 0, from: 0, at: 0 }))
+/// Gives the state of TCG-80 `u` (off, LINE, TIME at the start). Why: one state for the API and the thread.
+fn st(u: usize) -> &'static Mutex<St> {
+    static S: std::sync::OnceLock<[Mutex<St>; N]> = std::sync::OnceLock::new();
+    &S.get_or_init(|| std::array::from_fn(|_| Mutex::new(St { power: false, run: false, mode: "line".into(), show: "time".into(), zone_min: 0, from: 0, at: 0 })))[u.min(N - 1)]
 }
 
 /// Gives the index in RATES of a mode: LINE = 30, DROP and COLOR = 29.97 DF. Why: the encoder needs the rate.
@@ -81,8 +89,8 @@ fn day_at(s: &St, k: u64, flen: u64) -> u64 {
 /// Changes POWER, RUN, the mode, the switch, the zone or the start time of the TCG-80.
 ///
 /// Why: POST /api/ltc {"skotel": …} comes here (lib.rs `post`).
-pub fn post(d: &Map<String, Value>) -> Result<(), String> {
-    let mut s = st().lock().unwrap_or_else(|e| e.into_inner());
+pub fn post(u: usize, d: &Map<String, Value>) -> Result<(), String> {
+    let mut s = st(u).lock().unwrap_or_else(|e| e.into_inner());
     if let Some(v) = d.get("power") { s.power = v.as_bool().ok_or("power: true | false")?; }
     if let Some(v) = d.get("run") { s.run = v.as_bool().ok_or("run: true | false")?; }
     if let Some(v) = d.get("mode") {
@@ -109,57 +117,58 @@ pub fn post(d: &Map<String, Value>) -> Result<(), String> {
 }
 
 /// Gives the state of the TCG-80 for GET /api/ltc ("skotel"). Why: the TCG-80 face shows it.
-pub fn status() -> Value {
-    let s = st().lock().unwrap_or_else(|e| e.into_inner()).clone();
+pub fn status(u: usize) -> Value {
+    let s = st(u).lock().unwrap_or_else(|e| e.into_inner()).clone();
     let r = RATES[rate_i(&s.mode)];
     let flen = SR * r.den / r.num;
     let tc = Ltc::new(r, SAMPLE_RATE).label_at(day_at(&s, crate::now_sample(), flen)).to_string();
-    json!({"flow_id": FLOW, "label": LABEL, "active": s.power, "run": s.run, "mode": s.mode, "show": s.show, "user": user_bits(&s).hex(), "tc": tc})
+    json!({"flow_id": FLOWS[u], "label": LABELS[u], "active": s.power, "run": s.run, "mode": s.mode, "show": s.show, "user": user_bits(&s).hex(), "tc": tc})
 }
 
 /// Gives the TCG-80 as a device (GET /api/plugins). Why: the devices list shows it.
-pub fn device() -> wbs_plugin::Device {
-    let s = st().lock().unwrap_or_else(|e| e.into_inner()).clone();
+pub fn device(u: usize) -> wbs_plugin::Device {
+    let s = st(u).lock().unwrap_or_else(|e| e.into_inner()).clone();
     wbs_plugin::Device {
-        id: "ltc-skotel".into(),
-        label: LABEL.into(),
+        id: IDS[u].into(),
+        label: LABELS[u].into(),
         kind: "timecode-generator".into(),
         on: s.power,
-        writes: vec![FLOW.into()],
-        endpoints: vec!["/api/ltc#skotel".into()],
+        writes: vec![FLOWS[u].into()],
+        endpoints: vec![if u == 0 { "/api/ltc#skotel".into() } else { format!("/api/ltc#skotel{}", u + 1) }],
         extra: json!({"run": s.run, "mode": s.mode, "show": s.show}),
         ..Default::default()
     }
 }
 
-/// Starts the writer thread of the TCG-80. Why: lib.rs `start` calls it.
+/// Starts the writer thread of each TCG-80. Why: lib.rs `start` calls it.
 pub fn start() {
-    std::thread::Builder::new().name("ltc-skotel".into()).spawn(run).ok();
+    for u in 0..N { std::thread::Builder::new().name(IDS[u].into()).spawn(move || run(u)).ok(); }
 }
 
 /// Runs the writer of the TCG-80: while POWER is on, it writes the counter as LTC into the flow.
 ///
 /// Why: M752R must read the TCG-80 as a real generator.
-fn run() {
+fn run(u: usize) {
+    let (flow_id, label) = (FLOWS[u], LABELS[u]);
     let mut flow: Option<Arc<MxlFlow>> = None;
     let mut gens: Vec<Ltc> = RATES.iter().map(|r| Ltc::new(*r, SAMPLE_RATE)).collect();
     let mut cursor = crate::now_sample();
     let mut buf = vec![0.0f64; (SR / 10) as usize];
     loop {
         std::thread::sleep(Duration::from_millis(5));
-        let s = st().lock().unwrap_or_else(|e| e.into_inner()).clone();
+        let s = st(u).lock().unwrap_or_else(|e| e.into_inner()).clone();
         if s.power != flow.is_some() {
             if s.power {
                 let e = engine();
-                let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), FLOW, LABEL, SAMPLE_RATE, 1, SR as usize * 2, 256, "generator"));
+                let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), flow_id, label, SAMPLE_RATE, 1, SR as usize * 2, 256, "generator"));
                 f.ensure_open();
                 wbs_mxl::register_flow(f.clone());
                 flow = Some(f);
-                wbs_log::info("ltc", &format!("{LABEL} on ({FLOW})"));
+                wbs_log::info("ltc", &format!("{label} on ({flow_id})"));
             } else if let Some(f) = flow.take() {
-                wbs_mxl::unregister_flow(FLOW);
+                wbs_mxl::unregister_flow(flow_id);
                 f.close();
-                wbs_log::info("ltc", &format!("{LABEL} off"));
+                wbs_log::info("ltc", &format!("{label} off"));
             }
             cursor = crate::now_sample();
         }

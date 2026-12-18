@@ -22,6 +22,9 @@
  *   VL                         Lit while it runs (locked to the clock of this computer).
  *   POWER                      Push on / off. The digits are dark when off.
  *
+ * Two of them (user, 2026-12-18: the photo of two TCG-80 N in one stack): unit 1 (wbs-ltc-skotel, its state kept as
+ * before) and unit 2 (wbs-ltc-skotel-2), each its own face, state and flow. `u` is the unit, 0 or 1.
+ *
  * The counter runs here, from the clock of this computer, with the label rules of the TCG rack (timecode.ts `label`).
  * localStorage keeps what is set, held and running, so that it comes back after a reload.
  */
@@ -48,6 +51,12 @@ const WHEEL_MAX = [2, 9, 5, 9, 5, 9, 2, 9];
 const BANKS = ['HOUR', 'MINUTE', 'SECOND', 'FRAME'];
 /** The localStorage key of the face. Why: the face comes back as it was after a reload. */
 const KEY = 'wbs.skotel';
+/** The number of units. Why: two in the rack, as in the user's photo. */
+export const UNITS = 2;
+/** The localStorage key of unit `u`: unit 1 keeps the key it always had. */
+const keyOf = (u: number) => (u ? `${KEY}.${u + 1}` : KEY);
+/** The Tap's name of unit `u` in POST / GET /api/ltc. */
+const apiOf = (u: number) => (u ? `skotel${u + 1}` : 'skotel');
 /** The TIME / DATE / ST309 switch. Why: the switch, the digits and the Tap use these names. */
 type Show = 'time' | 'date' | 'st309';
 /** The positions of the switch, in order. Why: a push goes to the next position. */
@@ -62,23 +71,23 @@ const MARK = `<svg class="sk-badge" viewBox="0 0 373 100" role="img" aria-label=
 /** The state of the face that this browser keeps. Why: the face and the Tap follow it. */
 interface State { /** The face in the colours of the theme, not Skotel cream (the logo toggles it). */ themed?: boolean; show: Show; power: boolean; run: boolean; mode: Mode; wheels: number[]; /** Seconds after midnight at `at`. */ from: number; at: number }
 /** The state, read from localStorage, else the defaults. Why: the face comes back after a reload. */
-const st: State = (() => {
+const STS: State[] = Array.from({ length: UNITS }, (_, u) => {
   const d: State = { show: 'time', power: true, run: false, mode: 'line', wheels: [0, 0, 0, 0, 0, 0, 0, 0], from: 0, at: Date.now() };
-  try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return d; }
-})();
+  try { return { ...d, ...JSON.parse(localStorage.getItem(keyOf(u)) ?? '{}') }; } catch { return d; }
+});
 /**
  * Sends the state of the face to the generator of the Tap (wbs-ltc-skotel), which counts from where the face is now.
  *
  * Why: the user asked for it (user, 2026-12-09: "the SKOTEL TCG80 should be in the LTC list here for the receiver to
  * test it"). An error is ignored: without the Tap, only the face runs.
  */
-const tell = () => fetch(`${tapBase()}/api/ltc`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ skotel: { power: st.power, run: st.run, mode: st.mode, from_s: now(), show: st.show, zone_min: zoneMin() } }) }).catch(() => {});
-/** Keeps the state and sends it to the Tap. Why: each change of the face calls it. */
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private window */ } tell(); };
+const tell = (u: number) => { const st = STS[u]!; return fetch(`${tapBase()}/api/ltc`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ [apiOf(u)]: { power: st.power, run: st.run, mode: st.mode, from_s: now(st), show: st.show, zone_min: zoneMin() } }) }).catch(() => {}); };
+/** Keeps the state of unit `u` and sends it to the Tap. Why: each change of the face calls it. */
+const save = (u: number) => { try { localStorage.setItem(keyOf(u), JSON.stringify(STS[u])); } catch { /* private window */ } void tell(u); };
 
-/** Gives the seconds after midnight on the counter now. Why: the digits, RUN and MODE count from it. */
-const now = (): number => (((st.run ? st.from + (Date.now() - st.at) / 1000 : st.from) % 86400) + 86400) % 86400;
+/** Gives the seconds after midnight on a counter now. Why: the digits, RUN and MODE count from it. */
+const now = (st: State): number => (((st.run ? st.from + (Date.now() - st.at) / 1000 : st.from) % 86400) + 86400) % 86400;
 
 /** Gives a number as two digits. Why: each bank shows two digits. */
 const p2 = (n: number) => String(n).padStart(2, '0');
@@ -98,7 +107,7 @@ function dateBanks(show: Show): string[] {
 }
 
 /** Gives the label that the thumbwheels set, with the hours and frames in their range. Why: SET TIME starts from it. */
-function wheelsTc(): string {
+function wheelsTc(st: State): string {
   const w = st.wheels.map(String);
   const r = rateOf(st.mode), fps = Math.ceil(r.num / r.den);
   const hh = Math.min(23, +(w[0]! + w[1]!)), ff = Math.min(fps - 1, +(w[6]! + w[7]!));
@@ -122,14 +131,19 @@ const svgBank = (i: number) =>
   `<svg class="sk-seg" data-sk-bank="${i}" viewBox="0 0 82 48" aria-hidden="true"><rect class="sk-bezel" width="82" height="48" rx="2"/><rect class="sk-filter" x="4" y="4" width="74" height="40"/>${digit(11)}${digit(45)}</svg>`;
 
 /** Gives thumbwheel `i` (0 … 7). Why: each bank has two wheels to set the start. */
-const wheel = (i: number) =>
+const wheel = (st: State, i: number) =>
   `<button type="button" class="sk-wheel" data-sk-wheel="${i}" aria-label="thumbwheel ${i + 1}: ${st.wheels[i]}" title="${i + 1}: scroll, drag, or press the top / bottom half"><span>${st.wheels[i]}</span></button>`;
 
-/** Gives the HTML of the TCG-80 module. Why: index.ts puts it between TCG60 and TCG100. */
-export function skotelHtml(): string {
+/** Gives the HTML of every TCG-80, side by side. Why: index.ts puts them between TCG60 and TCG100. */
+export function skotelHtml(): string { return STS.map((_, u) => unitHtml(u)).join(''); }
+
+/** Gives the HTML of TCG-80 unit `u`. */
+function unitHtml(u: number): string {
+  const st = STS[u]!;
   const banks = BANKS.map((name, b) => `<div class="sk-bank"><div class="sk-legend">${name}</div>
-      <div class="sk-row">${svgBank(b)}<span class="sk-wheels">${wheel(b * 2)}${wheel(b * 2 + 1)}</span></div></div>`).join('');
-  return `<section class="wbs-mod ltc-mod sk-mod${st.power ? '' : ' sk-off'}${st.themed ? ' sk-themed' : ''}" aria-label="M752G SKOTEL Time Code Generator" title="M752G SKOTEL: time code generator; dial the start on the thumbwheels, SET TIME, RUN">
+      <div class="sk-row">${svgBank(b)}<span class="sk-wheels">${wheel(st, b * 2)}${wheel(st, b * 2 + 1)}</span></div></div>`).join('');
+  const n = u ? ` ${u + 1}` : '';
+  return `<section class="wbs-mod ltc-mod sk-mod${st.power ? '' : ' sk-off'}${st.themed ? ' sk-themed' : ''}" data-sk-unit="${u}" aria-label="M752G SKOTEL${n} Time Code Generator" title="M752G SKOTEL${n}: time code generator; dial the start on the thumbwheels, SET TIME, RUN">
     <div class="wbs-mod-top"><button type="button" class="sk-logo" data-sk="face" title="The face: the theme's colours / Skotel cream">${MARK}</button><i class="wbs-screw"></i><span>M752G</span></div>
     ${banks}
     <div class="sk-ctl">
@@ -151,9 +165,9 @@ export function skotelHtml(): string {
 const shown = new WeakMap<Element, string>();
 /** Draws the banks and the VL lamp at each frame while the rack shows. Why: the counter runs live. */
 export function paintSkotel(root: HTMLElement): void {
-  const mod = root.querySelector('.sk-mod');
-  if (!mod) return;
-  const tc = !st.power ? ['', '', '', ''] : st.show === 'time' ? label(rateOf(st.mode), now()).split(/[:;.]/) : dateBanks(st.show);
+  root.querySelectorAll<HTMLElement>('.sk-mod').forEach((mod) => {
+  const st = STS[+(mod.dataset.skUnit ?? 0)]!;
+  const tc = !st.power ? ['', '', '', ''] : st.show === 'time' ? label(rateOf(st.mode), now(st)).split(/[:;.]/) : dateBanks(st.show);
   mod.querySelectorAll<SVGSVGElement>('svg[data-sk-bank]').forEach((svg) => {
     const t = tc[+svg.dataset.skBank!] ?? '';
     if (shown.get(svg) === t) return;
@@ -164,14 +178,16 @@ export function paintSkotel(root: HTMLElement): void {
     });
   });
   mod.querySelector('[data-sk-lamp="vl"]')?.classList.toggle('lit', st.power && st.run);
+  });
 }
 
 /** Turns wheel `i` by `by` digits, keeps it, and shows the new digit. Why: scroll, drag and push on a wheel call it. */
-function roll(root: HTMLElement, i: number, by: number): void {
+function roll(mod: HTMLElement, i: number, by: number): void {
+  const u = +(mod.dataset.skUnit ?? 0), st = STS[u]!;
   const max = WHEEL_MAX[i]!;
   st.wheels[i] = (((st.wheels[i]! + by) % (max + 1)) + max + 1) % (max + 1);
-  save();
-  const b = root.querySelector<HTMLButtonElement>(`[data-sk-wheel="${i}"]`);
+  save(u);
+  const b = mod.querySelector<HTMLButtonElement>(`[data-sk-wheel="${i}"]`);
   if (b) { b.querySelector('span')!.textContent = String(st.wheels[i]); b.setAttribute('aria-label', `thumbwheel ${i + 1}: ${st.wheels[i]}`); }
 }
 
@@ -181,12 +197,13 @@ function roll(root: HTMLElement, i: number, by: number): void {
  * Why: index.ts calls it in `build`. The listeners are on the rack, so that a new draw keeps them.
  */
 export function wireSkotel(root: HTMLElement, redraw: () => void): void {
-  tell(); // The Tap continues from the state of the face (after a reload or a restart of the Tap).
-  let drag: { i: number; y: number; moved: boolean } | null = null;
+  STS.forEach((_, u) => void tell(u)); // The Tap continues from the state of each face (after a reload or a restart of the Tap).
+  const modOf = (el: Element) => el.closest<HTMLElement>('.sk-mod')!;
+  let drag: { mod: HTMLElement; i: number; y: number; moved: boolean } | null = null;
   root.addEventListener('pointerdown', (e) => {
     const w = (e.target as HTMLElement).closest<HTMLElement>('[data-sk-wheel]');
     if (!w) return;
-    drag = { i: +w.dataset.skWheel!, y: e.clientY, moved: false };
+    drag = { mod: modOf(w), i: +w.dataset.skWheel!, y: e.clientY, moved: false };
     w.setPointerCapture(e.pointerId);
   });
   root.addEventListener('pointermove', (e) => {
@@ -194,36 +211,37 @@ export function wireSkotel(root: HTMLElement, redraw: () => void): void {
     const step = 10, d = e.clientY - drag.y;
     if (Math.abs(d) < step) return;
     const n = Math.trunc(d / step);
-    roll(root, drag.i, n); // The drum turns with the thumb: pull down, and the next digit comes up.
+    roll(drag.mod, drag.i, n); // The drum turns with the thumb: pull down, and the next digit comes up.
     drag.y += n * step; drag.moved = true;
   });
   root.addEventListener('pointerup', (e) => {
     const d = drag; drag = null;
     if (!d || d.moved) return;
-    const w = root.querySelector<HTMLElement>(`[data-sk-wheel="${d.i}"]`)!.getBoundingClientRect();
-    roll(root, d.i, e.clientY < w.top + w.height / 2 ? 1 : -1);
+    const w = d.mod.querySelector<HTMLElement>(`[data-sk-wheel="${d.i}"]`)!.getBoundingClientRect();
+    roll(d.mod, d.i, e.clientY < w.top + w.height / 2 ? 1 : -1);
   });
   root.addEventListener('pointercancel', () => { drag = null; });
   root.addEventListener('wheel', (e) => {
     const w = (e.target as HTMLElement).closest<HTMLElement>('[data-sk-wheel]');
     if (!w) return;
     e.preventDefault();
-    roll(root, +w.dataset.skWheel!, e.deltaY < 0 ? 1 : -1);
+    roll(modOf(w), +w.dataset.skWheel!, e.deltaY < 0 ? 1 : -1);
   }, { passive: false });
   root.addEventListener('click', (e) => {
     const k = (e.target as HTMLElement).closest<HTMLElement>('[data-sk]');
     if (!k) return;
+    const u = +(modOf(k).dataset.skUnit ?? 0), st = STS[u]!;
     const r = rateOf(st.mode);
     switch (k.dataset.sk) {
-      case 'set': st.from = daySecOf(r, wheelsTc()); st.at = Date.now(); break;
-      case 'run': st.from = now(); st.at = Date.now(); st.run = !st.run; break;
-      case 'mode': st.from = now(); st.at = Date.now(); st.mode = MODES[(MODES.indexOf(st.mode) + 1) % MODES.length]!; break;
+      case 'set': st.from = daySecOf(r, wheelsTc(st)); st.at = Date.now(); break;
+      case 'run': st.from = now(st); st.at = Date.now(); st.run = !st.run; break;
+      case 'mode': st.from = now(st); st.at = Date.now(); st.mode = MODES[(MODES.indexOf(st.mode) + 1) % MODES.length]!; break;
       case 'show': st.show = SHOWS[(SHOWS.indexOf(st.show) + 1) % SHOWS.length]!; break;
       case 'power': st.power = !st.power; break;
       // The logo: the face in the colours of the theme, then back to Skotel cream (user, 2026-12-09).
       case 'face': st.themed = !st.themed; break;
     }
-    save();
+    save(u);
     redraw();
   });
 }

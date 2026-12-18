@@ -42,12 +42,12 @@ const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 export function pick(i = 0): string {
   const r = readerOf(ltc.state, i), cur = r?.source ?? '';
   const started = new Set(ltc.state?.rates.flatMap((x) => x.gens.filter((g) => g.active).map((g) => g.flow_id)) ?? []);
-  if (ltc.state?.skotel?.active) started.add(ltc.state.skotel.flow_id); // The SKOTEL TCG-80, while its POWER is on.
+  for (const k of [ltc.state?.skotel, ltc.state?.skotel2]) if (k?.active) started.add(k.flow_id); // Each SKOTEL TCG-80, while its POWER is on.
   const flows = racks.flows;
   // The LTC of any other module (wbs-ltc-…, not one of these generators: UDT-A / UDT-B of the UP/DOWN TIMER …)
   // while its flow is there (user, 2026-12-12: "the UDT should output itself like the other tcg").
   const mine = new Set(ltc.state?.rates.flatMap((x) => x.gens.map((g) => g.flow_id)) ?? []);
-  if (ltc.state?.skotel) mine.add(ltc.state.skotel.flow_id);
+  for (const k of [ltc.state?.skotel, ltc.state?.skotel2]) if (k) mine.add(k.flow_id);
   for (const f of flows) if (f.id.startsWith('wbs-ltc-') && !mine.has(f.id)) started.add(f.id);
   const opt = (id: string, label: string) => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(label)}</option>`;
   const ltcs = flows.filter((f) => started.has(f.id)).map((f) => opt(f.id, f.label)).join('');
