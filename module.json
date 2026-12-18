@@ -208,7 +208,7 @@
       "engine": { "plugin": "ltc", "device": "cdd-1" },
       "io": { "in": "audio", "out": "audio" },
       "guide": [
-        "PUSH DRIVE: its LTC goes out.",
+        "PUSH DRIVE: its timecode goes out.",
         "PUSH a FAILURE lamp to pick a line.",
         "PICK what comes back at RETURN.",
         "PUSH ALARM OFF to quiet the alarm.",
