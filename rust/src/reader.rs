@@ -102,6 +102,15 @@ fn run(i: usize) {
     let mut sr = 48_000f64;
     loop {
         std::thread::sleep(Duration::from_millis(20));
+        // As needed (user, 2026-12-17: "reduce the LTC readers to as needed", "less ltc reading"): while nothing needs
+        // the Tap (no page, no hold) the reader does not decode; it closes its flow and starts again at the head.
+        if !wbs_common::demand::awake() {
+            if r.take().is_some() {
+                rev = u64::MAX;
+            }
+            std::thread::sleep(Duration::from_millis(480));
+            continue;
+        }
         {
             let mut g = lock(st(i));
             if g.rev != rev || (r.is_none() && !g.source.is_empty()) {
