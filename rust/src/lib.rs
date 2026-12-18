@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The LTC generators and the M752R reader. The XTM shows them as the SCIENCE ▸ LTC rack.
+//! The LTC generators, the M752R reader and the M752D distribution driver. The XTM shows them as the SCIENCE ▸ LTC rack.
 //!
 //! Why: the user asked for them (user, 2026-12-06: "LTC generators TC24 TC25 TC29 TC30 TC59 TC60 TC100 … take a
 //! 1PPS from the NTP generator and create new mono transmitters … 3 generators per LTC frequency: UTC, Computer time
@@ -26,6 +26,7 @@
 //! - clock.rs: the offset of the local zone and the NTP state.
 //! - store.rs: the settings in ltc.json.
 //! - reader.rs: M752R, the two LTC readers.
+//! - cdd.rs: M752D, the clock distribution driver: two LTC drives, sixteen return lines each, judged (CDD-5400).
 //! - skotel.rs: the SKOTEL TCG-80 generator.
 //! - plugin.rs: the plugin that connects the crate to the Tap host.
 //!
@@ -35,6 +36,7 @@
 //!                 {"key": "29df", "ref": "utc", "active": true}  (start or stop one generator)
 //!                 {"reader": {"source": "<flow id>", "channel": 0}}  (M752R, the reader: reader.rs)
 
+mod cdd;
 mod clock;
 mod plugin;
 mod reader;
@@ -189,6 +191,7 @@ pub fn start() {
     std::thread::Builder::new().name("ltc".into()).spawn(write_loop).ok();
     skotel::start();
     reader::start();
+    cdd::start();
 }
 
 /// Gives the devices of the LTC rack (GET /api/plugins): each generator (seven rates × UTC / COMPUTER / OFFSET, then
@@ -218,6 +221,7 @@ pub fn devices() -> Vec<wbs_plugin::Device> {
         .collect();
     v.push(skotel::device());
     v.extend((0..reader::N).map(reader::device));
+    v.extend(cdd::devices());
     v
 }
 
@@ -267,6 +271,7 @@ pub fn status() -> Value {
         "reader2": reader::status(1),
         "compare": reader::compare(),
         "skotel": skotel::status(),
+        "cdd": cdd::status(),
     })
 }
 
@@ -287,6 +292,10 @@ pub const ALWAYS_FLOW: &str = "wbs-ltc-100-utc";
 ///
 /// Why: the face and the parameters (plugin.rs) send each change here.
 pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
+    if let Some(k) = d.get("cdd") {
+        cdd::post(k.as_object().ok_or("cdd: {drive, on | alarm_off | line, source, channel}")?)?;
+        return Ok(status());
+    }
     if let Some(k) = d.get("skotel") {
         skotel::post(k.as_object().ok_or("skotel: {power, run, mode, from_s, show, zone_min}")?)?;
         if !d.contains_key("key") && !d.contains_key("reader") && !d.contains_key("reader2") {
@@ -359,10 +368,11 @@ mod devices {
             want.extend(super::REFS.iter().map(|rf| format!("ltc-{}-{rf}", r.key)));
         }
         want.push(format!("ltc-{}-tai", super::RATES[super::TAI_RATE].key));
-        want.extend(["ltc-skotel".to_string(), "tc-r1".into(), "tc-r2".into()]);
+        want.extend(["ltc-skotel".to_string(), "tc-r1".into(), "tc-r2".into(), "cdd-1".into(), "cdd-2".into()]);
         assert_eq!(d.iter().map(|x| x.id.clone()).collect::<Vec<_>>(), want);
         assert_eq!(d[0].kind, "timecode-generator");
-        assert_eq!(d.last().unwrap().kind, "timecode-reader");
+        assert_eq!(d[d.len() - 3].kind, "timecode-reader");
+        assert_eq!(d.last().unwrap().kind, "timecode-distribution");
         assert_eq!(d[super::ALWAYS].writes, [super::ALWAYS_FLOW]);
     }
 }
